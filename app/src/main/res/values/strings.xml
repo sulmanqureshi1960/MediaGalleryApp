@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Android Media Gallery App</string>
+    <!-- Login Screen Resource -->
+
+    <string name="login_title">Welcome Back</string>
+    <string name="login_subtitle">Login to access your gallery</string>
+    <string name="username_hint">Username</string>
+    <string name="password_hint">Password</string>
+    <string name="login_button">Login</string>
+    <string name="no_account">Don\'t have an account?</string>
+
+    <!-- SignUp Screen Resource -->
+
+    <string name="signup">Sign Up</string>
+    <string name="signup_title">Create Account</string>
+    <string name="signup_subtitle">Sign up to get started</string>
+    <string name="email_hint">Email Address</string>
+    <string name="signup_button">Create Account</string>
+    <string name="already_account">Already have an account? Login</string>
+
+    <!-- Home Screen Media Resource -->
+
+    <string name="media_thumbnail">Media thumbnail</string>
+    <string name="video">Video</string>
+    <string name="media_name">Media name</string>
+    <string name="media_date">Media date</string>
+    <string name="video_playback_error">Unable to play this video</string>
+
+    <!-- Filter Resource -->
+    <string name="gallery_data">Gallery</string>
+    <string name="recent_photos">Recent Photos</string>
+    <string name="recent_videos">Recent Videos</string>
+    <string name="album_cover">All Albums</string>
+    <string name="unknown_album">Unknown Album</string>
+</resources>

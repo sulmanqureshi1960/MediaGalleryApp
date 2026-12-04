@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/media_item_padding">
+
+    <ImageView
+        android:id="@+id/ivAlbumCover"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/media_thumbnail_height"
+        android:scaleType="centerCrop"
+        android:background="@color/background"
+        android:contentDescription="@string/album_cover" />
+
+    <TextView
+        android:id="@+id/tvAlbumName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_small"
+        android:textSize="@dimen/text_medium"
+        android:textColor="@color/black"
+        android:textStyle="bold"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/tvAlbumCount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/text_small"
+        android:textColor="@color/text_secondary" />
+
+</LinearLayout>
