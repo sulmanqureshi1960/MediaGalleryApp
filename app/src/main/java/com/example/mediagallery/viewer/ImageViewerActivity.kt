@@ -1,4 +1,4 @@
-package com.example.mediagallery
+package com.example.mediagallery.viewer
 
 import android.net.Uri
 import android.os.Bundle

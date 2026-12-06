@@ -1,10 +1,11 @@
-package com.example.mediagallery
+package com.example.mediagallery.viewer
 
 import android.net.Uri
 import android.os.Bundle
 import android.widget.MediaController
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.example.mediagallery.R
 import com.example.mediagallery.databinding.ActivityVideoPlayerBinding
 
 class VideoPlayerActivity : AppCompatActivity() {

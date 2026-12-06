@@ -1,5 +1,4 @@
-
-package com.example.mediagallery
+package com.example.mediagallery.model
 
 import android.net.Uri
 

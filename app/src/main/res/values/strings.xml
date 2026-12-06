@@ -4,7 +4,7 @@
 
     <string name="login_title">Welcome Back</string>
     <string name="login_subtitle">Login to access your gallery</string>
-    <string name="username_hint">Username</string>
+    <string name="username_hint">Username or Email</string>
     <string name="password_hint">Password</string>
     <string name="login_button">Login</string>
     <string name="no_account">Don\'t have an account?</string>

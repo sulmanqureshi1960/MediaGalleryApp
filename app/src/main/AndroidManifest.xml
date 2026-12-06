@@ -23,35 +23,35 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MediaGallery">
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.onboarding.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
-        <intent-filter>
-            <action android:name="android.intent.action.MAIN" />
-
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
         </activity>
         <activity
-            android:name=".LoginActivity"
+            android:name=".ui.auth.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize">
+        </activity>
+        <activity
+            android:name=".ui.auth.SignupActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".SignupActivity"
+            android:name=".home.HomeActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".HomeActivity"
-            android:exported="true"
             android:windowSoftInputMode="adjustResize">
 
         </activity>
         <activity
-            android:name=".ImageViewerActivity"
+            android:name=".viewer.ImageViewerActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".VideoPlayerActivity"
+            android:name=".viewer.VideoPlayerActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>

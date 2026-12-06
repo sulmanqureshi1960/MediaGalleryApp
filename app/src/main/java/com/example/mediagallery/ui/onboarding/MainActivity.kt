@@ -1,9 +1,10 @@
-package com.example.mediagallery
+package com.example.mediagallery.ui.onboarding
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.example.mediagallery.databinding.ActivityMainBinding
 import android.content.Intent
+import com.example.mediagallery.ui.auth.LoginActivity
 
 class MainActivity : AppCompatActivity() {
 

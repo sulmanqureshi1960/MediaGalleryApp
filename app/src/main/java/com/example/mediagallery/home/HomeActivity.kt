@@ -1,5 +1,4 @@
-
-package com.example.mediagallery
+package com.example.mediagallery.home
 
 import android.Manifest
 import android.content.ContentUris
@@ -21,6 +20,14 @@ import java.util.Date
 import java.util.Locale
 import android.os.Handler
 import android.os.Looper
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
+import com.example.mediagallery.home.adapter.AlbumAdapter
+import com.example.mediagallery.home.adapter.MediaAdapter
+import com.example.mediagallery.R
+import com.example.mediagallery.model.AlbumModel
+import com.example.mediagallery.model.MediaModel
 import java.util.LinkedHashMap
 
 class HomeActivity : AppCompatActivity() {
@@ -106,7 +113,7 @@ class HomeActivity : AppCompatActivity() {
 
             binding.etSearch.text.clear()
 
-            binding.layoutSearchBar.visibility = android.view.View.GONE
+            binding.layoutSearchBar.visibility = View.GONE
         }
 
         // Update section heading
@@ -189,7 +196,7 @@ class HomeActivity : AppCompatActivity() {
 
             if (selectedCategory == "Albums") {
 
-                binding.layoutSearchBar.visibility = android.view.View.VISIBLE
+                binding.layoutSearchBar.visibility = View.VISIBLE
                 binding.etSearch.requestFocus()
 
             } else {
@@ -204,7 +211,7 @@ class HomeActivity : AppCompatActivity() {
 
         // Search text change
         binding.etSearch.addTextChangedListener(
-            object : android.text.TextWatcher {
+            object : TextWatcher {
 
                 override fun beforeTextChanged(
                     s: CharSequence?,
@@ -223,7 +230,7 @@ class HomeActivity : AppCompatActivity() {
                     filterAlbums(s.toString())
                 }
 
-                override fun afterTextChanged(s: android.text.Editable?) {}
+                override fun afterTextChanged(s: Editable?) {}
             }
         )
 
@@ -232,7 +239,7 @@ class HomeActivity : AppCompatActivity() {
 
             binding.etSearch.text.clear()
 
-            binding.layoutSearchBar.visibility = android.view.View.GONE
+            binding.layoutSearchBar.visibility = View.GONE
 
             filterAlbums("")
         }

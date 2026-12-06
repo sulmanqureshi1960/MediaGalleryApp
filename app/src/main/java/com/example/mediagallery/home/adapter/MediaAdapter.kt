@@ -1,6 +1,6 @@
+package com.example.mediagallery.home.adapter
 
-package com.example.mediagallery
-
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,6 +8,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.mediagallery.databinding.ItemMediaBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
+import com.example.mediagallery.viewer.ImageViewerActivity
+import com.example.mediagallery.viewer.VideoPlayerActivity
+import com.example.mediagallery.model.MediaModel
 
 class MediaAdapter(
     private var mediaList: List<MediaModel>
@@ -48,14 +51,14 @@ class MediaAdapter(
                 val context = binding.root.context
 
                 val intent = if (media.isVideo) {
-                    android.content.Intent(
+                    Intent(
                         context,
                         VideoPlayerActivity::class.java
                     ).apply {
                         putExtra("video_uri", media.uri.toString())
                     }
                 } else {
-                    android.content.Intent(
+                    Intent(
                         context,
                         ImageViewerActivity::class.java
                     ).apply {

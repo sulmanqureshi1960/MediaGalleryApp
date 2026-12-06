@@ -1,10 +1,11 @@
-package com.example.mediagallery
+package com.example.mediagallery.home.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.mediagallery.databinding.ItemAlbumBinding
+import com.example.mediagallery.model.AlbumModel
 
 class AlbumAdapter(
     private var albums: List<AlbumModel>
