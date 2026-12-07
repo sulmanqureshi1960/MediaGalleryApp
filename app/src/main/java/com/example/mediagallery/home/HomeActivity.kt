@@ -98,6 +98,7 @@ class HomeActivity : AppCompatActivity() {
 
         setupRecyclerView()
         setupCategoryClicks()
+        binding.btnSearch.visibility = View.GONE
         setupSearch()
         setupProfileClick()
     }
@@ -211,7 +212,12 @@ class HomeActivity : AppCompatActivity() {
         selectedCategory = category
 
         // Search is only available for Albums
-        if (category != "Albums") {
+        val isAlbumSelected = category == "Albums"
+
+        binding.btnSearch.visibility =
+            if (isAlbumSelected) View.VISIBLE else View.GONE
+
+        if (!isAlbumSelected) {
             binding.layoutSearchBar.visibility = View.GONE
             binding.etSearch.text.clear()
         }
