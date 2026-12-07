@@ -18,4 +18,9 @@
 
     <dimen name="video_icon_size">48dp</dimen>
 
+    <dimen name="screen_padding">20dp</dimen>
+
+    <dimen name="card_corner_radius">12dp</dimen>
+
+
 </resources>

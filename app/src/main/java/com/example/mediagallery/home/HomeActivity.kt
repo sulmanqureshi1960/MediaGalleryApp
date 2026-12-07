@@ -2,58 +2,66 @@ package com.example.mediagallery.home
 
 import android.Manifest
 import android.content.ContentUris
+import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
+import android.provider.Settings
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.recyclerview.widget.GridLayoutManager
-import com.example.mediagallery.databinding.ActivityHomeBinding
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import android.os.Handler
-import android.os.Looper
-import android.text.Editable
-import android.text.TextWatcher
-import android.view.View
-import com.example.mediagallery.home.adapter.AlbumAdapter
-import com.example.mediagallery.home.adapter.MediaAdapter
+import androidx.viewpager2.widget.ViewPager2
 import com.example.mediagallery.R
+import com.example.mediagallery.databinding.ActivityHomeBinding
+import com.example.mediagallery.home.adapter.GalleryPagerAdapter
 import com.example.mediagallery.model.AlbumModel
 import com.example.mediagallery.model.MediaModel
+import com.example.mediagallery.ui.profile.ProfileActivity
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.LinkedHashMap
+import java.util.Locale
 
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
-    private lateinit var mediaAdapter: MediaAdapter
-    private lateinit var albumAdapter: AlbumAdapter
+    private lateinit var galleryPagerAdapter: GalleryPagerAdapter
 
     private var allAlbumsList = listOf<AlbumModel>()
-
-    // Complete media list
     private var allMediaList = listOf<MediaModel>()
 
-    // Currently selected category
     private var selectedCategory = "All"
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    // Permission launcher
     private val permissionLauncher =
         registerForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions()
-        ) {
-            if (hasMediaPermission()) {
-                loadMedia()
-            } else {
+        ) { result ->
+
+            getSharedPreferences(
+                "media_permission",
+                MODE_PRIVATE
+            ).edit()
+                .putBoolean("request_attempted", true)
+                .apply()
+
+            checkMediaPermission()
+
+            if (result.values.none { it }) {
                 Toast.makeText(
                     this,
-                    "Media permission denied",
+                    "Permission not granted. Please try again.",
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -68,75 +76,140 @@ class HomeActivity : AppCompatActivity() {
         setupRecyclerView()
         setupCategoryClicks()
         setupSearch()
-        checkMediaPermission()
+        setupProfileClick()
     }
 
-    // RecyclerView setup
+    // Refresh permission and media whenever Home resumes
+    override fun onResume() {
+        super.onResume()
+
+        if (::binding.isInitialized && ::galleryPagerAdapter.isInitialized) {
+            checkMediaPermission()
+        }
+    }
+
+    // ViewPager2 setup
     private fun setupRecyclerView() {
 
-        mediaAdapter = MediaAdapter(emptyList())
+        galleryPagerAdapter = GalleryPagerAdapter(
+            onPermissionClick = {
+                requestMediaPermission()
+            },
+            onAlbumClick = { albumId, albumName ->
 
-        binding.rvPhotos.layoutManager =
-            GridLayoutManager(this, 2)
+                val intent = Intent(
+                    this,
+                    AlbumDetailActivity::class.java
+                )
 
-        binding.rvPhotos.adapter = mediaAdapter
+                intent.putExtra("album_id", albumId)
+                intent.putExtra("album_name", albumName)
+
+                startActivity(intent)
+            }
+        )
+
+        binding.viewPagerGallery.apply {
+            adapter = galleryPagerAdapter
+            offscreenPageLimit = GalleryPagerAdapter.PAGE_COUNT - 1
+        }
     }
 
-    // Category click listeners
+    // Category tabs and swipe navigation
     private fun setupCategoryClicks() {
 
         binding.tvAll.setOnClickListener {
-            selectCategory("All", binding.tvAll)
+            binding.viewPagerGallery.currentItem =
+                GalleryPagerAdapter.PAGE_ALL
         }
 
         binding.tvPhotos.setOnClickListener {
-            selectCategory("Photos", binding.tvPhotos)
+            binding.viewPagerGallery.currentItem =
+                GalleryPagerAdapter.PAGE_PHOTOS
         }
 
         binding.tvVideos.setOnClickListener {
-            selectCategory("Videos", binding.tvVideos)
+            binding.viewPagerGallery.currentItem =
+                GalleryPagerAdapter.PAGE_VIDEOS
         }
 
         binding.tvAlbums.setOnClickListener {
-            selectCategory("Albums", binding.tvAlbums)
+            binding.viewPagerGallery.currentItem =
+                GalleryPagerAdapter.PAGE_ALBUMS
+        }
+
+        binding.viewPagerGallery.registerOnPageChangeCallback(
+            object : ViewPager2.OnPageChangeCallback() {
+
+                override fun onPageSelected(position: Int) {
+                    super.onPageSelected(position)
+
+                    val category = when (position) {
+                        GalleryPagerAdapter.PAGE_ALL -> "All"
+                        GalleryPagerAdapter.PAGE_PHOTOS -> "Photos"
+                        GalleryPagerAdapter.PAGE_VIDEOS -> "Videos"
+                        GalleryPagerAdapter.PAGE_ALBUMS -> "Albums"
+                        else -> "All"
+                    }
+
+                    val selectedTab = when (position) {
+                        GalleryPagerAdapter.PAGE_ALL -> binding.tvAll
+                        GalleryPagerAdapter.PAGE_PHOTOS -> binding.tvPhotos
+                        GalleryPagerAdapter.PAGE_VIDEOS -> binding.tvVideos
+                        GalleryPagerAdapter.PAGE_ALBUMS -> binding.tvAlbums
+                        else -> binding.tvAll
+                    }
+
+                    selectCategory(category, selectedTab)
+                }
+            }
+        )
+    }
+
+    // Profile navigation
+    private fun setupProfileClick() {
+
+        binding.btnProfile.setOnClickListener {
+            startActivity(
+                Intent(this, ProfileActivity::class.java)
+            )
         }
     }
 
-    // Select category and filter media
+    // Update selected category and its UI
     private fun selectCategory(
         category: String,
-        selectedView: TextView
+        selectedTab: TextView
     ) {
 
         selectedCategory = category
+
+        // Search is only available for Albums
         if (category != "Albums") {
-
-            binding.etSearch.text.clear()
-
             binding.layoutSearchBar.visibility = View.GONE
+            binding.etSearch.text.clear()
         }
 
         // Update section heading
         binding.tvSectionTitle.text = when (category) {
+            "All" -> getString(R.string.gallery_data)
             "Photos" -> getString(R.string.recent_photos)
             "Videos" -> getString(R.string.recent_videos)
             "Albums" -> getString(R.string.album_cover)
             else -> getString(R.string.gallery_data)
         }
 
-        // Reset all category styles
-        val categories = listOf(
+        // Reset all category tabs
+        val tabs = listOf(
             binding.tvAll,
             binding.tvPhotos,
             binding.tvVideos,
             binding.tvAlbums
         )
 
-        categories.forEach { categoryView ->
-
-            categoryView.setBackgroundColor(Color.TRANSPARENT)
-
-            categoryView.setTextColor(
+        tabs.forEach { tab ->
+            tab.setBackgroundResource(android.R.color.transparent)
+            tab.setTextColor(
                 ContextCompat.getColor(
                     this,
                     R.color.text_secondary
@@ -144,57 +217,45 @@ class HomeActivity : AppCompatActivity() {
             )
         }
 
-        // Highlight selected category
-        selectedView.setBackgroundResource(
+        // Highlight selected tab
+        selectedTab.setBackgroundResource(
             R.drawable.bg_category_selected
         )
 
-        selectedView.setTextColor(
+        selectedTab.setTextColor(
             ContextCompat.getColor(
                 this,
                 R.color.white
             )
         )
 
-        // Show selected category
-        if (category == "Albums") {
+        // Check media permission
+        if (!hasMediaPermission()) {
+            clearMedia()
+            showPermissionCard(true)
+            return
+        }
 
-            loadAlbums()
+        showPermissionCard(false)
 
-        } else {
-
-            binding.rvPhotos.adapter = mediaAdapter
-            filterMedia()
+        // Load data according to selected category
+        when (category) {
+            "Albums" -> loadAlbums()
+            else -> galleryPagerAdapter.updateMedia(allMediaList)
         }
     }
 
-    // Filter media according to selected category
-    private fun filterMedia() {
-
-        val filteredList = when (selectedCategory) {
-
-            "Photos" -> {
-                allMediaList.filter { !it.isVideo }
-            }
-
-            "Videos" -> {
-                allMediaList.filter { it.isVideo }
-            }
-
-            else -> {
-                allMediaList
-            }
-        }
-
-        mediaAdapter.updateMedia(filteredList)
-    }
-
+    // Search setup
     private fun setupSearch() {
 
-        // Search icon click
         binding.btnSearch.setOnClickListener {
 
             if (selectedCategory == "Albums") {
+
+                if (!hasMediaPermission()) {
+                    showPermissionCard(true)
+                    return@setOnClickListener
+                }
 
                 binding.layoutSearchBar.visibility = View.VISIBLE
                 binding.etSearch.requestFocus()
@@ -209,7 +270,6 @@ class HomeActivity : AppCompatActivity() {
             }
         }
 
-        // Search text change
         binding.etSearch.addTextChangedListener(
             object : TextWatcher {
 
@@ -226,7 +286,6 @@ class HomeActivity : AppCompatActivity() {
                     before: Int,
                     count: Int
                 ) {
-
                     filterAlbums(s.toString())
                 }
 
@@ -234,27 +293,18 @@ class HomeActivity : AppCompatActivity() {
             }
         )
 
-        // Close search
         binding.btnCloseSearch.setOnClickListener {
 
             binding.etSearch.text.clear()
-
             binding.layoutSearchBar.visibility = View.GONE
 
             filterAlbums("")
         }
     }
+
+    // Filter albums
     private fun filterAlbums(query: String) {
-
-        val filteredAlbums = allAlbumsList.filter { album ->
-
-            album.name.contains(
-                query.trim(),
-                ignoreCase = true
-            )
-        }
-
-        albumAdapter.updateAlbums(filteredAlbums)
+        galleryPagerAdapter.filterAlbums(query)
     }
 
     // Load albums from MediaStore
@@ -263,14 +313,18 @@ class HomeActivity : AppCompatActivity() {
         val readImages = canReadImages()
         val readVideos = canReadVideos()
 
-        if (!readImages && !readVideos) return
+        if (!readImages && !readVideos) {
+            clearMedia()
+            showPermissionCard(true)
+            return
+        }
 
         Thread {
 
             data class AlbumInfo(
                 val id: String,
                 val name: String,
-                var coverUri: Uri,
+                val coverUri: Uri,
                 var mediaCount: Int
             )
 
@@ -373,14 +427,13 @@ class HomeActivity : AppCompatActivity() {
                             )
 
                         } else {
-
                             album.mediaCount++
                         }
                     }
                 }
 
             } catch (exception: SecurityException) {
-                // Handle permission errors
+                // Permission may have changed
             }
 
             val albums = albumMap.values.map { album ->
@@ -393,24 +446,25 @@ class HomeActivity : AppCompatActivity() {
                 )
             }
 
-            Handler(Looper.getMainLooper()).post {
+            mainHandler.post {
 
-                if (selectedCategory == "Albums") {
+                if (
+                    selectedCategory == "Albums" &&
+                    hasMediaPermission()
+                ) {
 
                     allAlbumsList = albums
 
-                    albumAdapter = AlbumAdapter(allAlbumsList)
+                    galleryPagerAdapter.updateAlbums(allAlbumsList)
 
-                    binding.rvPhotos.adapter = albumAdapter
-
-                    filterAlbums(binding.etSearch.text.toString())
+                    showPermissionCard(false)
                 }
             }
 
         }.start()
     }
 
-    // Permission check
+    // Check individual permission
     private fun checkPermission(permission: String): Boolean {
 
         return ContextCompat.checkSelfPermission(
@@ -419,6 +473,7 @@ class HomeActivity : AppCompatActivity() {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
+    // Check image permission
     private fun canReadImages(): Boolean {
 
         return when {
@@ -434,6 +489,7 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
+    // Check video permission
     private fun canReadVideos(): Boolean {
 
         return when {
@@ -449,19 +505,43 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
+    // Check whether any media permission is available
     private fun hasMediaPermission(): Boolean {
         return canReadImages() || canReadVideos()
     }
 
-    // Request media permissions
+    // Check permission and refresh media
     private fun checkMediaPermission() {
 
         if (hasMediaPermission()) {
+            showPermissionCard(false)
             loadMedia()
-            return
+        } else {
+            clearMedia()
+            showPermissionCard(true)
         }
+    }
+
+    // Show or hide permission card
+    private fun showPermissionCard(show: Boolean) {
+        galleryPagerAdapter.showPermissionRequired(show)
+    }
+
+    // Clear media
+    private fun clearMedia() {
+
+        allMediaList = emptyList()
+        allAlbumsList = emptyList()
+
+        galleryPagerAdapter.updateMedia(emptyList())
+        galleryPagerAdapter.updateAlbums(emptyList())
+    }
+
+    // Request permission according to Android version
+    private fun requestMediaPermission() {
 
         val permissions = when {
+
             Build.VERSION.SDK_INT >= 34 -> arrayOf(
                 Manifest.permission.READ_MEDIA_IMAGES,
                 Manifest.permission.READ_MEDIA_VIDEO,
@@ -478,41 +558,94 @@ class HomeActivity : AppCompatActivity() {
             )
         }
 
-        permissionLauncher.launch(permissions)
+        val preferences = getSharedPreferences(
+            "media_permission",
+            MODE_PRIVATE
+        )
+
+        val requestAttempted = preferences.getBoolean(
+            "request_attempted",
+            false
+        )
+
+        val shouldOpenSettings =
+            requestAttempted &&
+                    permissions.none { permission ->
+                        shouldShowRequestPermissionRationale(permission)
+                    } &&
+                    !hasMediaPermission()
+
+        if (shouldOpenSettings) {
+
+            val settingsIntent = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+            ).apply {
+                data = Uri.fromParts("package", packageName, null)
+            }
+
+            startActivity(settingsIntent)
+
+        } else {
+            permissionLauncher.launch(permissions)
+        }
     }
 
-    // Load images and videos
+    // Load images and videos in background
     private fun loadMedia() {
 
-        val mediaItems = mutableListOf<Pair<Long, MediaModel>>()
+        val readImages = canReadImages()
+        val readVideos = canReadVideos()
 
-        if (canReadImages()) {
-            loadMediaFromStore(
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                false,
-                mediaItems
-            )
+        if (!readImages && !readVideos) {
+            clearMedia()
+            showPermissionCard(true)
+            return
         }
 
-        if (canReadVideos()) {
-            loadMediaFromStore(
-                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                true,
-                mediaItems
-            )
-        }
+        Thread {
 
-        // Latest media first
-        allMediaList = mediaItems
-            .sortedByDescending { it.first }
-            .map { it.second }
+            val mediaItems = mutableListOf<Pair<Long, MediaModel>>()
 
-        // Show according to selected category
-        if (selectedCategory == "Albums") {
-            loadAlbums()
-        } else {
-            filterMedia()
-        }
+            if (readImages) {
+                loadMediaFromStore(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    false,
+                    mediaItems
+                )
+            }
+
+            if (readVideos) {
+                loadMediaFromStore(
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    true,
+                    mediaItems
+                )
+            }
+
+            val sortedMedia = mediaItems
+                .sortedByDescending { it.first }
+                .map { it.second }
+
+            mainHandler.post {
+
+                if (!hasMediaPermission()) {
+                    clearMedia()
+                    showPermissionCard(true)
+                    return@post
+                }
+
+                allMediaList = sortedMedia
+
+                galleryPagerAdapter.updateMedia(allMediaList)
+
+                if (selectedCategory == "Albums") {
+                    loadAlbums()
+                } else {
+                    showPermissionCard(false)
+                }
+            }
+
+        }.start()
     }
 
     // Read media from MediaStore
@@ -584,7 +717,7 @@ class HomeActivity : AppCompatActivity() {
             }
 
         } catch (exception: SecurityException) {
-            // Handle permission errors
+            // Permission may have been revoked
         }
     }
 }

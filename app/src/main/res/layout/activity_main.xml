@@ -25,7 +25,7 @@
         style="@style/BodyText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Your photos and videos, all in one place."
+        android:text="Media Gallery needs access to your photos and videos so you can browse, view and organize your device media inside the app"
         android:gravity="center"
         android:layout_marginTop="@dimen/spacing_small" />
 

@@ -14,30 +14,15 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <LinearLayout
+        <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:text="@string/app_name"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:textColor="@color/black" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Media Gallery"
-                android:textSize="26sp"
-                android:textStyle="bold"
-                android:textColor="@color/black"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Your memories, in one place"
-                android:textSize="14sp"
-                android:textColor="@color/text_secondary"/>
-
-        </LinearLayout>
-
-        <!-- Search Icon -->
         <ImageButton
             android:id="@+id/btnSearch"
             android:layout_width="45dp"
@@ -46,9 +31,8 @@
             android:src="@drawable/ic_search"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/black"
-            android:contentDescription="Search"/>
+            android:contentDescription="Search" />
 
-        <!-- Profile Icon -->
         <ImageButton
             android:id="@+id/btnProfile"
             android:layout_width="45dp"
@@ -57,11 +41,11 @@
             android:src="@drawable/ic_profile"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/black"
-            android:contentDescription="Profile"/>
+            android:contentDescription="Profile" />
 
     </LinearLayout>
 
-    <!-- Search Bar (Initially Hidden) -->
+    <!-- Search Bar -->
     <LinearLayout
         android:id="@+id/layoutSearchBar"
         android:layout_width="match_parent"
@@ -81,7 +65,7 @@
             android:hint="Search albums..."
             android:paddingHorizontal="16dp"
             android:singleLine="true"
-            android:textSize="14sp"/>
+            android:textSize="14sp" />
 
         <ImageButton
             android:id="@+id/btnCloseSearch"
@@ -91,7 +75,7 @@
             android:src="@drawable/ic_close"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/black"
-            android:contentDescription="Close search"/>
+            android:contentDescription="Close search" />
 
     </LinearLayout>
 
@@ -116,7 +100,7 @@
                 android:paddingHorizontal="20dp"
                 android:text="All"
                 android:textColor="@color/white"
-                android:background="@drawable/bg_category_selected"/>
+                android:background="@drawable/bg_category_selected" />
 
             <TextView
                 android:id="@+id/tvPhotos"
@@ -125,7 +109,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="20dp"
                 android:text="Photos"
-                android:textColor="@color/text_secondary"/>
+                android:textColor="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tvVideos"
@@ -134,7 +118,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="20dp"
                 android:text="Videos"
-                android:textColor="@color/text_secondary"/>
+                android:textColor="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tvAlbums"
@@ -143,7 +127,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="20dp"
                 android:text="Albums"
-                android:textColor="@color/text_secondary"/>
+                android:textColor="@color/text_secondary" />
 
         </LinearLayout>
 
@@ -160,15 +144,13 @@
         android:textColor="@color/black"
         android:layout_marginHorizontal="20dp"
         android:layout_marginTop="24dp"
-        android:layout_marginBottom="12dp"/>
+        android:layout_marginBottom="12dp" />
 
-    <!-- Media RecyclerView -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvPhotos"
+    <!-- ViewPager Gallery Area -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPagerGallery"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:paddingHorizontal="12dp"
-        android:clipToPadding="false"/>
+        android:layout_weight="1" />
 
 </LinearLayout>

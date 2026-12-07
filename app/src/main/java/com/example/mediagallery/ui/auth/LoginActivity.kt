@@ -70,7 +70,19 @@ class LoginActivity : AppCompatActivity() {
 
             binding.btnLogin.isEnabled = true
 
-            result.onSuccess {
+
+            result.onSuccess { user ->
+
+                val preferences = getSharedPreferences(
+                    "user_session",
+                    MODE_PRIVATE
+                )
+
+                preferences.edit()
+                    .putInt("user_id", user.id)
+                    .putString("username", user.username)
+                    .putString("email", user.email)
+                    .apply()
 
                 Toast.makeText(
                     this@LoginActivity,
@@ -78,13 +90,17 @@ class LoginActivity : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
 
-                val intent = Intent(this@LoginActivity, HomeActivity::class.java)
+                val intent = Intent(
+                    this@LoginActivity,
+                    HomeActivity::class.java
+                )
 
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_CLEAR_TASK
 
                 startActivity(intent)
             }
+
 
             result.onFailure {
 

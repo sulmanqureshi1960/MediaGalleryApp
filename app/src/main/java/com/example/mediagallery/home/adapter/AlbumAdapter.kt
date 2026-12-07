@@ -8,7 +8,8 @@ import com.example.mediagallery.databinding.ItemAlbumBinding
 import com.example.mediagallery.model.AlbumModel
 
 class AlbumAdapter(
-    private var albums: List<AlbumModel>
+    private var albums: List<AlbumModel>,
+    private val onAlbumClick: (AlbumModel) -> Unit
 ) : RecyclerView.Adapter<AlbumAdapter.AlbumViewHolder>() {
 
     inner class AlbumViewHolder(
@@ -26,6 +27,10 @@ class AlbumAdapter(
                 .load(album.coverUri)
                 .centerCrop()
                 .into(binding.ivAlbumCover)
+
+            binding.root.setOnClickListener {
+                onAlbumClick(album)
+            }
         }
     }
 
@@ -52,7 +57,6 @@ class AlbumAdapter(
 
     override fun getItemCount(): Int = albums.size
 
-    // Update albums after searching
     fun updateAlbums(newAlbums: List<AlbumModel>) {
         albums = newAlbums
         notifyDataSetChanged()

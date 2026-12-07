@@ -1,7 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Android Media Gallery App</string>
-    <!-- Login Screen Resource -->
 
+    <string name="app_name">Media Gallery App</string>
+
+    <!-- Login Screen -->
     <string name="login_title">Welcome Back</string>
     <string name="login_subtitle">Login to access your gallery</string>
     <string name="username_hint">Username or Email</string>
@@ -9,27 +11,50 @@
     <string name="login_button">Login</string>
     <string name="no_account">Don\'t have an account?</string>
 
-    <!-- SignUp Screen Resource -->
-
+    <!-- Signup Screen -->
     <string name="signup">Sign Up</string>
     <string name="signup_title">Create Account</string>
     <string name="signup_subtitle">Sign up to get started</string>
+    <string name="username_hints">Username</string>
     <string name="email_hint">Email Address</string>
     <string name="signup_button">Create Account</string>
     <string name="already_account">Already have an account? Login</string>
 
-    <!-- Home Screen Media Resource -->
-
+    <!-- Home Screen -->
     <string name="media_thumbnail">Media thumbnail</string>
     <string name="video">Video</string>
     <string name="media_name">Media name</string>
     <string name="media_date">Media date</string>
     <string name="video_playback_error">Unable to play this video</string>
 
-    <!-- Filter Resource -->
+    <!-- Gallery Filters -->
     <string name="gallery_data">Gallery</string>
     <string name="recent_photos">Recent Photos</string>
     <string name="recent_videos">Recent Videos</string>
     <string name="album_cover">All Albums</string>
     <string name="unknown_album">Unknown Album</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">My Profile</string>
+    <string name="profile_picture">Profile picture</string>
+    <string name="default_username">Username</string>
+    <string name="default_email">Email address</string>
+    <string name="account_information">Account Information</string>
+    <string name="username_label">Username</string>
+    <string name="email_label">Email Address</string>
+    <string name="logout">Logout</string>
+
+    <!-- Media Permission Card -->
+
+    <string name="permission_required_title">Permission Required</string>
+
+    <string name="permission_required_description">Allow access to your photos and videos so Media Gallery App can display and organize your device media.</string>
+
+    <string name="permission_allow">Grant Permission</string>
+
+    <string name="back">Back</string>
+    <string name="album">Album</string>
+    <string name="no_media_found">No media found</string>
+
+
 </resources>

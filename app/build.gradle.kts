@@ -61,5 +61,6 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
+    implementation("androidx.viewpager2:viewpager2:1.1.0")
 
 }

@@ -31,6 +31,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="com.example.mediagallery.ui.profile.ProfileActivity"
+            android:exported="false" />
+
         <activity
             android:name=".ui.auth.LoginActivity"
             android:exported="false"
@@ -54,6 +59,9 @@
             android:name=".viewer.VideoPlayerActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".home.AlbumDetailActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

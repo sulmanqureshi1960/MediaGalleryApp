@@ -28,7 +28,7 @@
         <EditText
             android:id="@+id/etUsername"
             style="@style/InputField"
-            android:hint="@string/username_hint"
+            android:hint="@string/username_hints"
             android:inputType="text"
             android:layout_marginTop="@dimen/spacing_large" />
 
