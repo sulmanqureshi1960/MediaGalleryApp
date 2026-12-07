@@ -24,6 +24,21 @@
         <item name="android:textColorHint">@color/hint_text</item>
     </style>
 
+    <!-- Viewer actions -->
+
+
+    <style name="ViewerIconButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:tint">@color/white</item>
+    </style>
+
+
+
     <!-- Primary Button -->
     <style name="PrimaryButton">
         <item name="android:layout_width">match_parent</item>

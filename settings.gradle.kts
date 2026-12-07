@@ -19,6 +19,11 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+
+        // JitPack repository for uCrop
+        maven {
+            url = uri("https://jitpack.io")
+        }
     }
 }
 

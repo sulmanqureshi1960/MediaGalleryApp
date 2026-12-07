@@ -62,5 +62,7 @@ dependencies {
 
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
+    //crop stable release
+    implementation("com.github.yalantis:ucrop:2.2.11")
 
 }

@@ -65,7 +65,8 @@
             android:hint="Search albums..."
             android:paddingHorizontal="16dp"
             android:singleLine="true"
-            android:textSize="14sp" />
+            android:textSize="14sp"
+            android:textStyle="bold"/>
 
         <ImageButton
             android:id="@+id/btnCloseSearch"

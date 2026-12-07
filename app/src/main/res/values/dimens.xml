@@ -22,5 +22,9 @@
 
     <dimen name="card_corner_radius">12dp</dimen>
 
+    <dimen name="viewer_margin">12dp</dimen>
+
+    <dimen name="viewer_toolbar_padding">8dp</dimen>
+
 
 </resources>

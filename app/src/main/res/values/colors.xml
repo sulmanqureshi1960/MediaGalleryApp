@@ -8,6 +8,8 @@
     <color name="card_stroke">#E5E7EB</color>
     <color name="background_color">#F8FAFC</color>
     <color name="hint_text">#9E9E9E</color>
+    <color name="viewer_controls_background">#DD000000</color>
+
 
 
 </resources>

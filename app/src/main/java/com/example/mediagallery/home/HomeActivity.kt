@@ -17,6 +17,7 @@ import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.viewpager2.widget.ViewPager2
@@ -43,28 +44,50 @@ class HomeActivity : AppCompatActivity() {
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    companion object {
+        private const val PREFS_NAME = "media_permission"
+        private const val DENIAL_COUNT = "denial_count"
+        private const val MAX_DENIALS = 3
+    }
+
     // Permission launcher
     private val permissionLauncher =
         registerForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions()
-        ) { result ->
+        ) {
 
-            getSharedPreferences(
-                "media_permission",
+            val preferences = getSharedPreferences(
+                PREFS_NAME,
                 MODE_PRIVATE
-            ).edit()
-                .putBoolean("request_attempted", true)
-                .apply()
+            )
 
-            checkMediaPermission()
+            if (hasMediaPermission()) {
 
-            if (result.values.none { it }) {
+                // Permission granted or partial access available
+                preferences.edit()
+                    .putInt(DENIAL_COUNT, 0)
+                    .apply()
+
+            } else {
+
+                // Increase denial count
+                val denialCount = preferences.getInt(
+                    DENIAL_COUNT,
+                    0
+                ) + 1
+
+                preferences.edit()
+                    .putInt(DENIAL_COUNT, denialCount)
+                    .apply()
+
                 Toast.makeText(
                     this,
-                    "Permission not granted. Please try again.",
+                    "Media permission is required to access your gallery.",
                     Toast.LENGTH_SHORT
                 ).show()
             }
+
+            checkMediaPermission()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,7 +106,10 @@ class HomeActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
 
-        if (::binding.isInitialized && ::galleryPagerAdapter.isInitialized) {
+        if (
+            ::binding.isInitialized &&
+            ::galleryPagerAdapter.isInitialized
+        ) {
             checkMediaPermission()
         }
     }
@@ -209,6 +235,7 @@ class HomeActivity : AppCompatActivity() {
 
         tabs.forEach { tab ->
             tab.setBackgroundResource(android.R.color.transparent)
+
             tab.setTextColor(
                 ContextCompat.getColor(
                     this,
@@ -514,9 +541,17 @@ class HomeActivity : AppCompatActivity() {
     private fun checkMediaPermission() {
 
         if (hasMediaPermission()) {
+
+            getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putInt(DENIAL_COUNT, 0)
+                .apply()
+
             showPermissionCard(false)
             loadMedia()
+
         } else {
+
             clearMedia()
             showPermissionCard(true)
         }
@@ -540,6 +575,45 @@ class HomeActivity : AppCompatActivity() {
     // Request permission according to Android version
     private fun requestMediaPermission() {
 
+        val preferences = getSharedPreferences(
+            PREFS_NAME,
+            MODE_PRIVATE
+        )
+
+        val denialCount = preferences.getInt(
+            DENIAL_COUNT,
+            0
+        )
+
+        // After three denials, show Settings option
+        if (denialCount >= MAX_DENIALS && !hasMediaPermission()) {
+
+            AlertDialog.Builder(this)
+                .setTitle("Permission Required")
+                .setMessage(
+                    "You have denied media permission multiple times. " +
+                            "Please allow it from App Settings to access your gallery."
+                )
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Open Settings") { _, _ ->
+
+                    val settingsIntent = Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                    ).apply {
+                        data = Uri.fromParts(
+                            "package",
+                            packageName,
+                            null
+                        )
+                    }
+
+                    startActivity(settingsIntent)
+                }
+                .show()
+
+            return
+        }
+
         val permissions = when {
 
             Build.VERSION.SDK_INT >= 34 -> arrayOf(
@@ -553,41 +627,17 @@ class HomeActivity : AppCompatActivity() {
                 Manifest.permission.READ_MEDIA_VIDEO
             )
 
-            else -> arrayOf(
+            Build.VERSION.SDK_INT >= 29 -> arrayOf(
                 Manifest.permission.READ_EXTERNAL_STORAGE
+            )
+
+            else -> arrayOf(
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
             )
         }
 
-        val preferences = getSharedPreferences(
-            "media_permission",
-            MODE_PRIVATE
-        )
-
-        val requestAttempted = preferences.getBoolean(
-            "request_attempted",
-            false
-        )
-
-        val shouldOpenSettings =
-            requestAttempted &&
-                    permissions.none { permission ->
-                        shouldShowRequestPermissionRationale(permission)
-                    } &&
-                    !hasMediaPermission()
-
-        if (shouldOpenSettings) {
-
-            val settingsIntent = Intent(
-                Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-            ).apply {
-                data = Uri.fromParts("package", packageName, null)
-            }
-
-            startActivity(settingsIntent)
-
-        } else {
-            permissionLauncher.launch(permissions)
-        }
+        permissionLauncher.launch(permissions)
     }
 
     // Load images and videos in background
