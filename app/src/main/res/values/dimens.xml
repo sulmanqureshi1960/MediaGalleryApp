@@ -1,30 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Text Sizes -->
     <dimen name="text_small">12sp</dimen>
     <dimen name="text_medium">16sp</dimen>
     <dimen name="text_large">24sp</dimen>
     <dimen name="text_heading">28sp</dimen>
+    <dimen name="text_size_small">12sp</dimen>
 
+    <!-- Spacing -->
     <dimen name="spacing_small">8dp</dimen>
     <dimen name="spacing_medium">16dp</dimen>
     <dimen name="spacing_large">24dp</dimen>
 
+    <!-- Common Components -->
     <dimen name="logo_size">120dp</dimen>
     <dimen name="button_height">55dp</dimen>
-
-    <dimen name="media_item_padding">8dp</dimen>
-
-    <dimen name="media_thumbnail_height">150dp</dimen>
-
-    <dimen name="video_icon_size">48dp</dimen>
-
     <dimen name="screen_padding">20dp</dimen>
-
     <dimen name="card_corner_radius">12dp</dimen>
 
-    <dimen name="viewer_margin">12dp</dimen>
+    <!-- Media -->
+    <dimen name="media_item_padding">8dp</dimen>
+    <dimen name="media_thumbnail_height">150dp</dimen>
+    <dimen name="video_icon_size">48dp</dimen>
 
+    <!-- Viewer -->
+    <dimen name="viewer_margin">12dp</dimen>
     <dimen name="viewer_toolbar_padding">8dp</dimen>
 
+    <!-- Signup Screen -->
+    <dimen name="signup_input_height">56dp</dimen>
+    <dimen name="signup_input_radius">10dp</dimen>
+    <dimen name="signup_input_border_width">1dp</dimen>
+    <dimen name="signup_field_spacing">16dp</dimen>
+    <dimen name="signup_error_spacing">4dp</dimen>
+    <dimen name="signup_content_top">32dp</dimen>
+
+    <!-- Shimmer layout -->
+    <dimen name="gallery_padding">16dp</dimen>
+    <dimen name="gallery_spacing">16dp</dimen>
+    <dimen name="shimmer_image_height">220dp</dimen>
+
+    <!-- Password eye icon touch area -->
+    <dimen name="password_toggle_size">48dp</dimen>
 
 </resources>

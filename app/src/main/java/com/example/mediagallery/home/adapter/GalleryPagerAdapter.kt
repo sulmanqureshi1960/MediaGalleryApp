@@ -1,6 +1,7 @@
 package com.example.mediagallery.home.adapter
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -58,12 +59,14 @@ class GalleryPagerAdapter(
                 }
 
                 PAGE_ALBUMS -> {
+                    binding.tvEmptyAlbums.visibility = View.GONE
+
                     albumAdapter = AlbumAdapter(emptyList()) { album ->
                         onAlbumClick(album.id, album.name)
                     }
 
                     binding.rvPageMedia.adapter = albumAdapter
-                    albumAdapter?.updateAlbums(allAlbums)
+                    updateFilteredAlbumsForAdapter()
                 }
             }
         }
@@ -77,6 +80,29 @@ class GalleryPagerAdapter(
 
             mediaAdapter?.updateMedia(filteredMedia)
         }
+
+
+
+        fun updateFilteredAlbumsForAdapter() {
+
+            val filteredAlbums = allAlbums.filter { album ->
+                album.name.contains(albumSearchQuery, ignoreCase = true)
+            }
+
+            albumAdapter?.updateAlbums(filteredAlbums)
+
+            // Show message only when search has no matching albums.
+            binding.tvEmptyAlbums.visibility =
+                if (albumSearchQuery.isNotBlank() && filteredAlbums.isEmpty()) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                }
+
+            binding.rvPageMedia.visibility = View.VISIBLE
+        }
+
+
     }
 
     override fun onCreateViewHolder(
@@ -101,7 +127,11 @@ class GalleryPagerAdapter(
     }
 
     override fun onViewRecycled(holder: PageViewHolder) {
-        pageHolders.remove(holder.pagePosition)
+
+        if (pageHolders[holder.pagePosition] === holder) {
+            pageHolders.remove(holder.pagePosition)
+        }
+
         super.onViewRecycled(holder)
     }
 
@@ -109,37 +139,35 @@ class GalleryPagerAdapter(
 
     fun updateMedia(media: List<MediaModel>) {
         allMedia = media
-        pageHolders.values.forEach { it.updateMediaData() }
+
+        pageHolders.values.forEach { holder ->
+            holder.updateMediaData()
+        }
     }
 
     fun updateAlbums(albums: List<AlbumModel>) {
         allAlbums = albums
         updateFilteredAlbums()
     }
+
     fun filterAlbums(query: String) {
         albumSearchQuery = query
         updateFilteredAlbums()
     }
 
     private fun updateFilteredAlbums() {
-        val filteredAlbums = allAlbums.filter { album ->
-            album.name.contains(albumSearchQuery, ignoreCase = true)
-        }
-
         pageHolders.values.forEach { holder ->
-            holder.albumAdapter?.updateAlbums(filteredAlbums)
+            holder.updateFilteredAlbumsForAdapter()
         }
     }
 
     fun showPermissionRequired(show: Boolean) {
         pageHolders.values.forEach { holder ->
             holder.binding.layoutPagePermissionCard.visibility =
-                if (show) android.view.View.VISIBLE
-                else android.view.View.GONE
+                if (show) View.VISIBLE else View.GONE
 
             holder.binding.rvPageMedia.visibility =
-                if (show) android.view.View.GONE
-                else android.view.View.VISIBLE
+                if (show) View.GONE else View.VISIBLE
         }
     }
 }

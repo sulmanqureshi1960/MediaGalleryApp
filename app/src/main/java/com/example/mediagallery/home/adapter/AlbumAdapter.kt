@@ -57,8 +57,10 @@ class AlbumAdapter(
 
     override fun getItemCount(): Int = albums.size
 
+
     fun updateAlbums(newAlbums: List<AlbumModel>) {
         albums = newAlbums
         notifyDataSetChanged()
     }
+
 }

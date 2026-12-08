@@ -1,3 +1,4 @@
+
 package com.example.mediagallery.home
 
 import android.Manifest
@@ -20,6 +21,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.viewpager2.widget.ViewPager2
 import com.example.mediagallery.R
 import com.example.mediagallery.databinding.ActivityHomeBinding
@@ -32,10 +37,8 @@ import java.util.Date
 import java.util.LinkedHashMap
 import java.util.Locale
 import android.graphics.Color
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsControllerCompat
+import android.content.Context
+import android.view.inputmethod.InputMethodManager
 
 class HomeActivity : AppCompatActivity() {
 
@@ -49,10 +52,26 @@ class HomeActivity : AppCompatActivity() {
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    // Prevent duplicate background loading
+    private var isMediaLoading = false
+    private var isAlbumLoading = false
+
     companion object {
         private const val PREFS_NAME = "media_permission"
         private const val DENIAL_COUNT = "denial_count"
         private const val MAX_DENIALS = 3
+    }
+
+    // Start shimmer animation
+    private fun startGalleryShimmer() {
+        binding.shimmerGallery.visibility = View.VISIBLE
+        binding.shimmerGallery.startShimmer()
+    }
+
+    // Stop shimmer animation
+    private fun stopGalleryShimmer() {
+        binding.shimmerGallery.stopShimmer()
+        binding.shimmerGallery.visibility = View.GONE
     }
 
     // Permission launcher
@@ -68,14 +87,12 @@ class HomeActivity : AppCompatActivity() {
 
             if (hasMediaPermission()) {
 
-                // Permission granted or partial access available
                 preferences.edit()
                     .putInt(DENIAL_COUNT, 0)
                     .apply()
 
             } else {
 
-                // Increase denial count
                 val denialCount = preferences.getInt(
                     DENIAL_COUNT,
                     0
@@ -98,23 +115,22 @@ class HomeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Enable Edge-to-Edge
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        // Make system bars transparent
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
 
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Keep system icons visible on light background
-        WindowInsetsControllerCompat(window, binding.root).apply {
+        WindowInsetsControllerCompat(
+            window,
+            binding.root
+        ).apply {
             isAppearanceLightStatusBars = true
             isAppearanceLightNavigationBars = true
         }
 
-        // Handle system bar spacing
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
 
             val systemBars = insets.getInsets(
@@ -133,12 +149,14 @@ class HomeActivity : AppCompatActivity() {
 
         setupRecyclerView()
         setupCategoryClicks()
+
         binding.btnSearch.visibility = View.GONE
+
         setupSearch()
         setupProfileClick()
     }
 
-    // Refresh permission and media whenever Home resumes
+    // Refresh permissions and media when Home resumes
     override fun onResume() {
         super.onResume()
 
@@ -238,7 +256,7 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    // Update selected category and its UI
+    // Update selected category and UI
     private fun selectCategory(
         category: String,
         selectedTab: TextView
@@ -246,18 +264,17 @@ class HomeActivity : AppCompatActivity() {
 
         selectedCategory = category
 
-        // Search is only available for Albums
         val isAlbumSelected = category == "Albums"
 
         binding.btnSearch.visibility =
             if (isAlbumSelected) View.VISIBLE else View.GONE
 
         if (!isAlbumSelected) {
+            hideKeyboard()
             binding.layoutSearchBar.visibility = View.GONE
             binding.etSearch.text.clear()
         }
 
-        // Update section heading
         binding.tvSectionTitle.text = when (category) {
             "All" -> getString(R.string.gallery_data)
             "Photos" -> getString(R.string.recent_photos)
@@ -266,7 +283,6 @@ class HomeActivity : AppCompatActivity() {
             else -> getString(R.string.gallery_data)
         }
 
-        // Reset all category tabs
         val tabs = listOf(
             binding.tvAll,
             binding.tvPhotos,
@@ -275,6 +291,7 @@ class HomeActivity : AppCompatActivity() {
         )
 
         tabs.forEach { tab ->
+
             tab.setBackgroundResource(android.R.color.transparent)
 
             tab.setTextColor(
@@ -285,7 +302,6 @@ class HomeActivity : AppCompatActivity() {
             )
         }
 
-        // Highlight selected tab
         selectedTab.setBackgroundResource(
             R.drawable.bg_category_selected
         )
@@ -297,8 +313,8 @@ class HomeActivity : AppCompatActivity() {
             )
         )
 
-        // Check media permission
         if (!hasMediaPermission()) {
+            stopGalleryShimmer()
             clearMedia()
             showPermissionCard(true)
             return
@@ -306,40 +322,54 @@ class HomeActivity : AppCompatActivity() {
 
         showPermissionCard(false)
 
-        // Load data according to selected category
         when (category) {
-            "Albums" -> loadAlbums()
-            else -> galleryPagerAdapter.updateMedia(allMediaList)
+            "Albums" -> {
+                if (allAlbumsList.isEmpty()) {
+                    loadAlbums()
+                } else {
+                    galleryPagerAdapter.updateAlbums(allAlbumsList)
+                }
+            }
+
+            else -> {
+                galleryPagerAdapter.updateMedia(allMediaList)
+            }
         }
     }
 
     // Search setup
+
     private fun setupSearch() {
 
         binding.btnSearch.setOnClickListener {
 
-            if (selectedCategory == "Albums") {
+            if (selectedCategory != "Albums") {
+                return@setOnClickListener
+            }
 
-                if (!hasMediaPermission()) {
-                    showPermissionCard(true)
-                    return@setOnClickListener
-                }
+            if (!hasMediaPermission()) {
+                showPermissionCard(true)
+                return@setOnClickListener
+            }
 
-                binding.layoutSearchBar.visibility = View.VISIBLE
+            binding.layoutSearchBar.visibility = View.VISIBLE
+
+            // Open keyboard on the first click.
+            binding.etSearch.post {
                 binding.etSearch.requestFocus()
 
-            } else {
+                val inputMethodManager =
+                    getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
 
-                Toast.makeText(
-                    this,
-                    "Search is available only in Albums",
-                    Toast.LENGTH_SHORT
-                ).show()
+                inputMethodManager.showSoftInput(
+                    binding.etSearch,
+                    InputMethodManager.SHOW_IMPLICIT
+                )
             }
         }
 
         binding.etSearch.addTextChangedListener(
-            object : TextWatcher {
+            object : android.text.TextWatcher {
 
                 override fun beforeTextChanged(
                     s: CharSequence?,
@@ -357,18 +387,29 @@ class HomeActivity : AppCompatActivity() {
                     filterAlbums(s.toString())
                 }
 
-                override fun afterTextChanged(s: Editable?) {}
+                override fun afterTextChanged(s: android.text.Editable?) {}
             }
         )
 
         binding.btnCloseSearch.setOnClickListener {
-
+            hideKeyboard()
             binding.etSearch.text.clear()
             binding.layoutSearchBar.visibility = View.GONE
-
             filterAlbums("")
         }
     }
+    private fun hideKeyboard() {
+        val imm = getSystemService(INPUT_METHOD_SERVICE)
+                as android.view.inputmethod.InputMethodManager
+
+        imm.hideSoftInputFromWindow(
+            binding.etSearch.windowToken,
+            0
+        )
+
+        binding.etSearch.clearFocus()
+    }
+
 
     // Filter albums
     private fun filterAlbums(query: String) {
@@ -378,14 +419,20 @@ class HomeActivity : AppCompatActivity() {
     // Load albums from MediaStore
     private fun loadAlbums() {
 
+        if (isAlbumLoading) return
+
         val readImages = canReadImages()
         val readVideos = canReadVideos()
 
         if (!readImages && !readVideos) {
+            stopGalleryShimmer()
             clearMedia()
             showPermissionCard(true)
             return
         }
+
+        isAlbumLoading = true
+        startGalleryShimmer()
 
         Thread {
 
@@ -516,6 +563,8 @@ class HomeActivity : AppCompatActivity() {
 
             mainHandler.post {
 
+                isAlbumLoading = false
+
                 if (
                     selectedCategory == "Albums" &&
                     hasMediaPermission()
@@ -526,7 +575,11 @@ class HomeActivity : AppCompatActivity() {
                     galleryPagerAdapter.updateAlbums(allAlbumsList)
 
                     showPermissionCard(false)
+                } else if (!hasMediaPermission()) {
+                    showPermissionCard(true)
                 }
+
+                stopGalleryShimmer()
             }
 
         }.start()
@@ -561,11 +614,7 @@ class HomeActivity : AppCompatActivity() {
     private fun canReadVideos(): Boolean {
 
         return when {
-            Build.VERSION.SDK_INT >= 34 ->
-                checkPermission(Manifest.permission.READ_MEDIA_VIDEO) ||
-                        checkPermission(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
-
-            Build.VERSION.SDK_INT >= 33 ->
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
                 checkPermission(Manifest.permission.READ_MEDIA_VIDEO)
 
             else ->
@@ -593,6 +642,7 @@ class HomeActivity : AppCompatActivity() {
 
         } else {
 
+            stopGalleryShimmer()
             clearMedia()
             showPermissionCard(true)
         }
@@ -626,7 +676,6 @@ class HomeActivity : AppCompatActivity() {
             0
         )
 
-        // After three denials, show Settings option
         if (denialCount >= MAX_DENIALS && !hasMediaPermission()) {
 
             AlertDialog.Builder(this)
@@ -684,14 +733,20 @@ class HomeActivity : AppCompatActivity() {
     // Load images and videos in background
     private fun loadMedia() {
 
+        if (isMediaLoading) return
+
         val readImages = canReadImages()
         val readVideos = canReadVideos()
 
         if (!readImages && !readVideos) {
+            stopGalleryShimmer()
             clearMedia()
             showPermissionCard(true)
             return
         }
+
+        isMediaLoading = true
+        startGalleryShimmer()
 
         Thread {
 
@@ -719,9 +774,12 @@ class HomeActivity : AppCompatActivity() {
 
             mainHandler.post {
 
+                isMediaLoading = false
+
                 if (!hasMediaPermission()) {
                     clearMedia()
                     showPermissionCard(true)
+                    stopGalleryShimmer()
                     return@post
                 }
 
@@ -733,6 +791,7 @@ class HomeActivity : AppCompatActivity() {
                     loadAlbums()
                 } else {
                     showPermissionCard(false)
+                    stopGalleryShimmer()
                 }
             }
 
@@ -810,5 +869,13 @@ class HomeActivity : AppCompatActivity() {
         } catch (exception: SecurityException) {
             // Permission may have been revoked
         }
+    }
+
+    override fun onDestroy() {
+        if (::binding.isInitialized) {
+            binding.shimmerGallery.stopShimmer()
+        }
+
+        super.onDestroy()
     }
 }

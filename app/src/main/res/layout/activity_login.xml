@@ -25,26 +25,38 @@
             android:text="@string/login_subtitle"
             android:layout_marginTop="@dimen/spacing_small" />
 
+        <!-- Username -->
         <EditText
             android:id="@+id/etUsername"
             style="@style/InputField"
+            android:layout_width="match_parent"
             android:hint="@string/username_hint"
             android:inputType="text"
             android:layout_marginTop="@dimen/spacing_large" />
 
-        <EditText
-            android:id="@+id/etPassword"
-            style="@style/InputField"
-            android:hint="@string/password_hint"
-            android:inputType="textPassword"
-            android:layout_marginTop="@dimen/spacing_medium" />
+        <!-- Password with Show/Hide Eye Icon -->
 
+
+            <!-- Password field with eye icon inside the original EditText -->
+            <EditText
+                android:id="@+id/etPassword"
+                style="@style/InputField"
+                android:hint="@string/password_hint"
+                android:inputType="textPassword"
+                android:layout_marginTop="@dimen/spacing_medium"
+                android:drawableEnd="@drawable/ic_visibility_off"
+                android:drawablePadding="@dimen/spacing_small"
+                android:clickable="true"
+                android:focusable="true" />
+
+        <!-- Login Button -->
         <Button
             android:id="@+id/btnLogin"
             style="@style/PrimaryButton"
             android:text="@string/login_button"
             android:layout_marginTop="@dimen/spacing_large" />
 
+        <!-- Signup -->
         <TextView
             android:id="@+id/tvSignup"
             style="@style/BodyText"

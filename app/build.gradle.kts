@@ -64,5 +64,7 @@ dependencies {
     implementation("androidx.viewpager2:viewpager2:1.1.0")
     //crop stable release
     implementation("com.github.yalantis:ucrop:2.2.11")
+    //shimmer library
+    implementation("com.facebook.shimmer:shimmer:0.5.0")
 
 }

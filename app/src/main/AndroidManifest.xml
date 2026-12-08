@@ -2,16 +2,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- permissions to show media -->
-    <!-- to read phone images -->
+    <!-- Permissions to access device media -->
+
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <!-- to read phone video -->
+
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    <!-- to Access user selected images/videos -->
+
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
+
     <!-- Delete media on Android 7, 8 and 9 -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
@@ -26,50 +28,74 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MediaGallery">
+
+        <!-- Main / Onboarding -->
         <activity
             android:name=".ui.onboarding.MainActivity"
             android:exported="true"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
 
+        <!-- Image Cropper -->
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
-            android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:screenOrientation="portrait" />
 
+        <!-- Profile -->
         <activity
             android:name="com.example.mediagallery.ui.profile.ProfileActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
+        <!-- Login -->
         <activity
             android:name=".ui.auth.LoginActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize">
-        </activity>
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Signup -->
         <activity
             android:name=".ui.auth.SignupActivity"
             android:exported="false"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Home -->
         <activity
             android:name=".home.HomeActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize">
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
 
-        </activity>
+        <!-- Image Viewer -->
         <activity
             android:name=".viewer.ImageViewerActivity"
             android:exported="false"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Video Player -->
         <activity
             android:name=".viewer.VideoPlayerActivity"
             android:exported="false"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Album Details -->
         <activity
             android:name=".home.AlbumDetailActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
     </application>
 
 </manifest>

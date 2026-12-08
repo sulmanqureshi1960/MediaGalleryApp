@@ -10,6 +10,23 @@
     <color name="hint_text">#9E9E9E</color>
     <color name="viewer_controls_background">#DD000000</color>
 
+    <color name="password_requirement_met">#2E7D32</color>
+    <color name="password_requirement_pending">#757575</color>
+    <color name="error">#D32F2F</color>
 
+    <color name="signup_input_background">#FFFFFF</color>
+    <color name="signup_input_border">#D5DCE5</color>
+    <color name="signup_input_focused_border">#5267D8</color>
+    <color name="signup_input_text">#202124</color>
+    <color name="signup_input_hint">#8A929E</color>
+
+<!-- Shimmer color -->
+    <color name="shimmer_base">#E0E0E0</color>
+    <color name="shimmer_highlight">#F5F5F5</color>
+
+    <!-- Password eye icon color -->
+    <color name="password_toggle_tint">#757575</color>
 
 </resources>
+
+

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <path
+        android:fillColor="@color/password_toggle_tint"
+        android:pathData="M2,4.27L3.28,3L21,20.72L19.73,22L16.65,18.92C15.23,19.61 13.65,20 12,20C7,20 2.73,16.89 1,12.5C1.69,10.75 2.87,9.24 4.34,8.12L2,4.27zM12,5C17,5 21.27,8.11 23,12.5C22.18,14.58 20.71,16.31 18.83,17.5L15.8,14.47C16.18,13.9 16.4,13.22 16.4,12.5C16.4,10.07 14.43,8.1 12,8.1C11.28,8.1 10.6,8.32 10.03,8.7L7.7,6.37C9.04,5.5 10.49,5 12,5zM12,10.1C13.32,10.1 14.4,11.18 14.4,12.5C14.4,12.74 14.36,12.97 14.29,13.18L11.32,10.21C11.53,10.14 11.76,10.1 12,10.1z" />
+
+</vector>

@@ -31,7 +31,7 @@
             android:src="@drawable/ic_search"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/black"
-            android:contentDescription="Search" />
+            android:contentDescription="@string/search" />
 
         <ImageButton
             android:id="@+id/btnProfile"
@@ -41,7 +41,7 @@
             android:src="@drawable/ic_profile"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/black"
-            android:contentDescription="Profile" />
+            android:contentDescription="@string/profile" />
 
     </LinearLayout>
 
@@ -62,8 +62,10 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@android:color/transparent"
-            android:hint="Search albums..."
+            android:hint="@string/search_albums"
             android:paddingHorizontal="16dp"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
             android:singleLine="true"
             android:textSize="14sp"
             android:textStyle="bold"/>
@@ -76,7 +78,7 @@
             android:src="@drawable/ic_close"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/black"
-            android:contentDescription="Close search" />
+            android:contentDescription="@string/close_search" />
 
     </LinearLayout>
 
@@ -148,10 +150,51 @@
         android:layout_marginBottom="12dp" />
 
     <!-- ViewPager Gallery Area -->
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/viewPagerGallery"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1">
+
+        <!-- Actual Gallery -->
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/viewPagerGallery"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Shimmer Skeleton Loader -->
+        <com.facebook.shimmer.ShimmerFrameLayout
+            android:id="@+id/shimmerGallery"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="180dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/bg_shimmer_placeholder" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="180dp"
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/bg_shimmer_placeholder" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="180dp"
+                    android:background="@drawable/bg_shimmer_placeholder" />
+
+            </LinearLayout>
+
+        </com.facebook.shimmer.ShimmerFrameLayout>
+
+    </FrameLayout>
 
 </LinearLayout>

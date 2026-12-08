@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Focused input field -->
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/signup_input_background" />
+            <corners android:radius="@dimen/signup_input_radius" />
+            <stroke
+                android:width="@dimen/signup_input_border_width"
+                android:color="@color/signup_input_focused_border" />
+        </shape>
+    </item>
+
+    <!-- Default input field -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/signup_input_background" />
+            <corners android:radius="@dimen/signup_input_radius" />
+            <stroke
+                android:width="@dimen/signup_input_border_width"
+                android:color="@color/signup_input_border" />
+        </shape>
+    </item>
+
+</selector>

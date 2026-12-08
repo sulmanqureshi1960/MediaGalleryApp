@@ -21,9 +21,6 @@ class MediaAdapter(
         private val binding: ItemMediaBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        // Media data ko XML views mein set karta hai
-
-
         fun bind(media: MediaModel) {
 
             // Load image or video thumbnail

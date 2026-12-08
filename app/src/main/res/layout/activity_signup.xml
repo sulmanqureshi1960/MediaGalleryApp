@@ -25,40 +25,121 @@
             android:text="@string/signup_subtitle"
             android:layout_marginTop="@dimen/spacing_small" />
 
+        <!-- Username -->
         <EditText
             android:id="@+id/etUsername"
             style="@style/InputField"
+            android:layout_width="match_parent"
+            android:layout_marginTop="@dimen/spacing_large"
             android:hint="@string/username_hints"
-            android:inputType="text"
-            android:layout_marginTop="@dimen/spacing_large" />
+            android:importantForAutofill="no"
+            android:inputType="textNoSuggestions"
+            android:maxLength="8" />
 
+        <!-- Email -->
         <EditText
             android:id="@+id/etEmail"
             style="@style/InputField"
+            android:layout_width="match_parent"
+            android:layout_marginTop="@dimen/spacing_medium"
             android:hint="@string/email_hint"
+            android:importantForAutofill="no"
             android:inputType="textEmailAddress"
-            android:layout_marginTop="@dimen/spacing_medium" />
+            android:imeOptions="actionNext" />
 
-        <EditText
-            android:id="@+id/etPassword"
-            style="@style/InputField"
-            android:hint="@string/password_hint"
-            android:inputType="textPassword"
-            android:layout_marginTop="@dimen/spacing_medium" />
+        <TextView
+            android:id="@+id/tvEmailError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/error"
+            android:textSize="@dimen/text_size_small"
+            android:visibility="gone" />
 
+
+            <!-- Password field with eye icon inside the original EditText -->
+            <EditText
+                android:id="@+id/etPassword"
+                style="@style/InputField"
+                android:layout_width="match_parent"
+                android:layout_marginTop="@dimen/spacing_medium"
+                android:hint="@string/password_hint"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:imeOptions="actionDone"
+                android:drawableEnd="@drawable/ic_visibility_off"
+                android:drawablePadding="@dimen/spacing_small"
+                android:clickable="true"
+                android:focusable="true" />
+
+        <!-- Password Requirements -->
+        <LinearLayout
+            android:id="@+id/layoutPasswordRequirements"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/BodyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/password_requirements_title"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPasswordLength"
+                style="@style/BodyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/password_requirement_length" />
+
+            <TextView
+                android:id="@+id/tvPasswordUppercase"
+                style="@style/BodyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/password_requirement_uppercase" />
+
+            <TextView
+                android:id="@+id/tvPasswordLowercase"
+                style="@style/BodyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/password_requirement_lowercase" />
+
+            <TextView
+                android:id="@+id/tvPasswordNumber"
+                style="@style/BodyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/password_requirement_number" />
+
+            <TextView
+                android:id="@+id/tvPasswordSpecial"
+                style="@style/BodyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/password_requirement_special" />
+
+        </LinearLayout>
+
+        <!-- Signup Button -->
         <Button
             android:id="@+id/btnSignup"
             style="@style/PrimaryButton"
-            android:text="@string/signup_button"
-            android:layout_marginTop="@dimen/spacing_large" />
+            android:layout_width="match_parent"
+            android:layout_marginTop="@dimen/spacing_large"
+            android:text="@string/signup_button" />
 
+        <!-- Login -->
         <TextView
             android:id="@+id/tvLogin"
             style="@style/BodyText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/already_account"
-            android:layout_marginTop="@dimen/spacing_large" />
+            android:layout_marginTop="@dimen/spacing_large"
+            android:text="@string/already_account" />
 
     </LinearLayout>
 
