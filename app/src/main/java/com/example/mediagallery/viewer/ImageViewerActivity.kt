@@ -1,3 +1,4 @@
+
 package com.example.mediagallery.viewer
 
 import android.Manifest
@@ -40,7 +41,9 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private val writePermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
 
             if (granted) {
                 deleteImage()
@@ -48,7 +51,8 @@ class ImageViewerActivity : AppCompatActivity() {
                 val requestedBefore =
                     permissionPrefs.getBoolean(KEY_REQUESTED, false)
 
-                if (requestedBefore &&
+                if (
+                    requestedBefore &&
                     !shouldShowRequestPermissionRationale(
                         Manifest.permission.WRITE_EXTERNAL_STORAGE
                     )
@@ -84,8 +88,9 @@ class ImageViewerActivity : AppCompatActivity() {
             shareImage()
         }
 
+        // Single click to start deletion
         binding.btnDelete.setOnClickListener {
-            showDeleteConfirmation()
+            deleteImage()
         }
 
         binding.btnMore.setOnClickListener {
@@ -102,12 +107,15 @@ class ImageViewerActivity : AppCompatActivity() {
     private fun openImageEditor() {
         val sourceUri = imageUri ?: return
 
-        val destinationFile =
-            File(cacheDir, "cropped_${System.currentTimeMillis()}.jpg")
+        val destinationFile = File(
+            cacheDir,
+            "cropped_${System.currentTimeMillis()}.jpg"
+        )
 
         val destinationUri = Uri.fromFile(destinationFile)
 
         val options = UCrop.Options().apply {
+
             setToolbarTitle(getString(R.string.edit_image_title))
 
             setToolbarColor(
@@ -125,11 +133,13 @@ class ImageViewerActivity : AppCompatActivity() {
             )
 
             setFreeStyleCropEnabled(true)
+
             setAllowedGestures(
                 UCropActivity.ALL,
                 UCropActivity.ALL,
                 UCropActivity.ALL
             )
+
             setMaxScaleMultiplier(10f)
             setShowCropGrid(true)
             setShowCropFrame(true)
@@ -149,6 +159,7 @@ class ImageViewerActivity : AppCompatActivity() {
 
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "image/*"
+
             putExtra(Intent.EXTRA_STREAM, uri)
 
             clipData = ClipData.newUri(
@@ -168,26 +179,14 @@ class ImageViewerActivity : AppCompatActivity() {
         )
     }
 
-    // ---------------- DELETE CONFIRMATION ----------------
-
-    private fun showDeleteConfirmation() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.delete_image)
-            .setMessage(R.string.delete_image_confirmation)
-            .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.delete_image) { _, _ ->
-                deleteImage()
-            }
-            .show()
-    }
-
     // ---------------- DELETE IMAGE ----------------
 
     private fun deleteImage() {
         val uri = imageUri ?: return
 
-        // Cropped image stored in app cache
+        // Delete cropped image from app cache
         if (uri.scheme == "file") {
+
             val file = uri.path?.let { File(it) }
 
             if (file != null && file.exists() && file.delete()) {
@@ -214,9 +213,20 @@ class ImageViewerActivity : AppCompatActivity() {
         }
     }
 
-    // Android 11 and newer
+    // ---------------- ANDROID 11 AND NEWER ----------------
+
     @RequiresApi(Build.VERSION_CODES.R)
     private fun deleteImageAndroid11(uri: Uri) {
+
+        // Check special media management access on Android 12+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+
+            if (!MediaStore.canManageMedia(this)) {
+                showMediaManagementDialog()
+                return
+            }
+        }
+
         try {
             val pendingIntent = MediaStore.createDeleteRequest(
                 contentResolver,
@@ -234,15 +244,46 @@ class ImageViewerActivity : AppCompatActivity() {
             )
 
         } catch (e: Exception) {
+            e.printStackTrace()
             showDeleteError()
         }
     }
 
-    // Android 10
+    // ---------------- ANDROID 12+ SETTINGS ----------------
+
+    private fun showMediaManagementDialog() {
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.media_management_permission)
+            .setMessage(R.string.media_management_permission_message)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.open_settings) { _, _ ->
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+
+                    val intent = Intent(
+                        Settings.ACTION_REQUEST_MANAGE_MEDIA
+                    ).apply {
+                        data = Uri.parse("package:$packageName")
+                    }
+
+                    startActivity(intent)
+                }
+            }
+            .show()
+    }
+
+    // ---------------- ANDROID 10 ----------------
+
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun deleteImageAndroid10(uri: Uri) {
+
         try {
-            val deletedRows = contentResolver.delete(uri, null, null)
+            val deletedRows = contentResolver.delete(
+                uri,
+                null,
+                null
+            )
 
             if (deletedRows > 0) {
                 showDeletedMessage()
@@ -251,6 +292,7 @@ class ImageViewerActivity : AppCompatActivity() {
             }
 
         } catch (e: RecoverableSecurityException) {
+
             try {
                 @Suppress("DEPRECATION")
                 startIntentSenderForResult(
@@ -267,28 +309,35 @@ class ImageViewerActivity : AppCompatActivity() {
             }
 
         } catch (e: Exception) {
+            e.printStackTrace()
             showDeleteError()
         }
     }
 
-    // Android 7, 8 and 9
+    // ---------------- ANDROID 7, 8 AND 9 ----------------
+
     private fun deleteImageAndroid9AndBelow(uri: Uri) {
 
-        if (ContextCompat.checkSelfPermission(
+        if (
+            ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.WRITE_EXTERNAL_STORAGE
             ) != PackageManager.PERMISSION_GRANTED
         ) {
+
             val requestedBefore =
                 permissionPrefs.getBoolean(KEY_REQUESTED, false)
 
-            if (requestedBefore &&
+            if (
+                requestedBefore &&
                 !shouldShowRequestPermissionRationale(
                     Manifest.permission.WRITE_EXTERNAL_STORAGE
                 )
             ) {
                 showSettingsDialog()
+
             } else {
+
                 permissionPrefs.edit()
                     .putBoolean(KEY_REQUESTED, true)
                     .apply()
@@ -302,7 +351,11 @@ class ImageViewerActivity : AppCompatActivity() {
         }
 
         try {
-            val deletedRows = contentResolver.delete(uri, null, null)
+            val deletedRows = contentResolver.delete(
+                uri,
+                null,
+                null
+            )
 
             if (deletedRows > 0) {
                 showDeletedMessage()
@@ -311,6 +364,7 @@ class ImageViewerActivity : AppCompatActivity() {
             }
 
         } catch (e: Exception) {
+            e.printStackTrace()
             showDeleteError()
         }
     }
@@ -318,6 +372,7 @@ class ImageViewerActivity : AppCompatActivity() {
     // ---------------- OPEN APP SETTINGS ----------------
 
     private fun showSettingsDialog() {
+
         AlertDialog.Builder(this)
             .setTitle(R.string.permission_required)
             .setMessage(R.string.storage_permission_settings_message)
@@ -337,6 +392,7 @@ class ImageViewerActivity : AppCompatActivity() {
     // ---------------- DELETE RESULT ----------------
 
     private fun showDeletedMessage() {
+
         Toast.makeText(
             this,
             R.string.image_deleted,
@@ -347,6 +403,7 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private fun showDeleteError() {
+
         Toast.makeText(
             this,
             R.string.delete_failed,
@@ -387,6 +444,7 @@ class ImageViewerActivity : AppCompatActivity() {
                 }
 
                 if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) {
+
                     val bytes = cursor.getLong(sizeIndex)
 
                     fileSize =
@@ -420,6 +478,7 @@ class ImageViewerActivity : AppCompatActivity() {
     ) {
         super.onActivityResult(requestCode, resultCode, data)
 
+        // Image crop result
         if (requestCode == UCrop.REQUEST_CROP) {
 
             if (resultCode == RESULT_OK && data != null) {
@@ -446,10 +505,12 @@ class ImageViewerActivity : AppCompatActivity() {
             return
         }
 
+        // Image delete result
         if (requestCode == REQUEST_DELETE) {
 
             if (resultCode == RESULT_OK) {
                 showDeletedMessage()
+
             } else {
                 Toast.makeText(
                     this,

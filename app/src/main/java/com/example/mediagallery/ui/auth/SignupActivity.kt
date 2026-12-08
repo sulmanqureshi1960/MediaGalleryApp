@@ -319,6 +319,37 @@ class SignupActivity : AppCompatActivity() {
     }
 
     // Update password requirement colors
+//    private fun updatePasswordRequirements(password: String) {
+//
+//        updateRequirement(
+//            binding.tvPasswordLength,
+//            password.length >= 8
+//        )
+//
+//        updateRequirement(
+//            binding.tvPasswordUppercase,
+//            password.any { it.isUpperCase() }
+//        )
+//
+//        updateRequirement(
+//            binding.tvPasswordLowercase,
+//            password.any { it.isLowerCase() }
+//        )
+//
+//        updateRequirement(
+//            binding.tvPasswordNumber,
+//            password.any { it.isDigit() }
+//        )
+//
+//        updateRequirement(
+//            binding.tvPasswordSpecial,
+//            password.any {
+//                !it.isLetterOrDigit() && !it.isWhitespace()
+//            }
+//        )
+//    }
+
+    //Simple password
     private fun updatePasswordRequirements(password: String) {
 
         updateRequirement(
@@ -326,27 +357,6 @@ class SignupActivity : AppCompatActivity() {
             password.length >= 8
         )
 
-        updateRequirement(
-            binding.tvPasswordUppercase,
-            password.any { it.isUpperCase() }
-        )
-
-        updateRequirement(
-            binding.tvPasswordLowercase,
-            password.any { it.isLowerCase() }
-        )
-
-        updateRequirement(
-            binding.tvPasswordNumber,
-            password.any { it.isDigit() }
-        )
-
-        updateRequirement(
-            binding.tvPasswordSpecial,
-            password.any {
-                !it.isLetterOrDigit() && !it.isWhitespace()
-            }
-        )
     }
 
     private fun updateRequirement(
@@ -384,6 +394,77 @@ class SignupActivity : AppCompatActivity() {
     }
 
     // Validate all fields before registration
+//    private fun validateInputs(
+//        username: String,
+//        password: String
+//    ): Boolean {
+//
+//        if (username.isBlank()) {
+//            binding.etUsername.error =
+//                getString(R.string.error_username_required)
+//            binding.etUsername.requestFocus()
+//            return false
+//        }
+//
+//        if (username.length < 3 || username.length > 8) {
+//            binding.etUsername.error =
+//                getString(R.string.error_username_length)
+//            binding.etUsername.requestFocus()
+//            return false
+//        }
+//
+//        if (username.any { it.isWhitespace() }) {
+//            binding.etUsername.error =
+//                getString(R.string.error_username_spaces)
+//            binding.etUsername.requestFocus()
+//            return false
+//        }
+//
+//        if (!validateEmail()) {
+//            binding.etEmail.requestFocus()
+//            return false
+//        }
+//
+//        if (password.length < 8) {
+//            binding.etPassword.error =
+//                getString(R.string.error_password_length)
+//            binding.etPassword.requestFocus()
+//            return false
+//        }
+//
+//        if (password.none { it.isUpperCase() }) {
+//            binding.etPassword.error =
+//                getString(R.string.error_password_uppercase)
+//            binding.etPassword.requestFocus()
+//            return false
+//        }
+//
+//        if (password.none { it.isLowerCase() }) {
+//            binding.etPassword.error =
+//                getString(R.string.error_password_lowercase)
+//            binding.etPassword.requestFocus()
+//            return false
+//        }
+//
+//        if (password.none { it.isDigit() }) {
+//            binding.etPassword.error =
+//                getString(R.string.error_password_number)
+//            binding.etPassword.requestFocus()
+//            return false
+//        }
+//
+//        if (password.none {
+//                !it.isLetterOrDigit() && !it.isWhitespace()
+//            }) {
+//            binding.etPassword.error =
+//                getString(R.string.error_password_special)
+//            binding.etPassword.requestFocus()
+//            return false
+//        }
+//
+//        return true
+//    }
+    // Simple Password validateinput
     private fun validateInputs(
         username: String,
         password: String
@@ -417,37 +498,7 @@ class SignupActivity : AppCompatActivity() {
 
         if (password.length < 8) {
             binding.etPassword.error =
-                getString(R.string.error_password_length)
-            binding.etPassword.requestFocus()
-            return false
-        }
-
-        if (password.none { it.isUpperCase() }) {
-            binding.etPassword.error =
-                getString(R.string.error_password_uppercase)
-            binding.etPassword.requestFocus()
-            return false
-        }
-
-        if (password.none { it.isLowerCase() }) {
-            binding.etPassword.error =
-                getString(R.string.error_password_lowercase)
-            binding.etPassword.requestFocus()
-            return false
-        }
-
-        if (password.none { it.isDigit() }) {
-            binding.etPassword.error =
-                getString(R.string.error_password_number)
-            binding.etPassword.requestFocus()
-            return false
-        }
-
-        if (password.none {
-                !it.isLetterOrDigit() && !it.isWhitespace()
-            }) {
-            binding.etPassword.error =
-                getString(R.string.error_password_special)
+                getString(R.string.password_length_requirement)
             binding.etPassword.requestFocus()
             return false
         }

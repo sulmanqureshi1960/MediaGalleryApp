@@ -80,47 +80,47 @@
             android:layout_marginTop="@dimen/spacing_small"
             android:visibility="gone">
 
-            <TextView
-                style="@style/BodyText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/password_requirements_title"
-                android:textStyle="bold" />
+<!--            <TextView-->
+<!--                style="@style/BodyText"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:text="@string/password_requirements_title"-->
+<!--                android:textStyle="bold" />-->
 
             <TextView
                 android:id="@+id/tvPasswordLength"
                 style="@style/BodyText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/password_requirement_length" />
+                android:text="@string/password_length_requirement" />
 
-            <TextView
-                android:id="@+id/tvPasswordUppercase"
-                style="@style/BodyText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/password_requirement_uppercase" />
+<!--            <TextView-->
+<!--                android:id="@+id/tvPasswordUppercase"-->
+<!--                style="@style/BodyText"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:text="@string/password_requirement_uppercase" />-->
 
-            <TextView
-                android:id="@+id/tvPasswordLowercase"
-                style="@style/BodyText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/password_requirement_lowercase" />
+<!--            <TextView-->
+<!--                android:id="@+id/tvPasswordLowercase"-->
+<!--                style="@style/BodyText"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:text="@string/password_requirement_lowercase" />-->
 
-            <TextView
-                android:id="@+id/tvPasswordNumber"
-                style="@style/BodyText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/password_requirement_number" />
+<!--            <TextView-->
+<!--                android:id="@+id/tvPasswordNumber"-->
+<!--                style="@style/BodyText"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:text="@string/password_requirement_number" />-->
 
-            <TextView
-                android:id="@+id/tvPasswordSpecial"
-                style="@style/BodyText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/password_requirement_special" />
+<!--            <TextView-->
+<!--                android:id="@+id/tvPasswordSpecial"-->
+<!--                style="@style/BodyText"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:text="@string/password_requirement_special" />-->
 
         </LinearLayout>
 

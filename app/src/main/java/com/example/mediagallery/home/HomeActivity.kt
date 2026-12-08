@@ -39,6 +39,8 @@ import java.util.Locale
 import android.graphics.Color
 import android.content.Context
 import android.view.inputmethod.InputMethodManager
+import android.view.inputmethod.EditorInfo
+
 
 class HomeActivity : AppCompatActivity() {
 
@@ -54,6 +56,9 @@ class HomeActivity : AppCompatActivity() {
 
     // Prevent duplicate background loading
     private var isMediaLoading = false
+
+    private var lastPermissionState: Boolean? = null
+    private var isMediaLoaded = false
     private var isAlbumLoading = false
 
     companion object {
@@ -62,16 +67,13 @@ class HomeActivity : AppCompatActivity() {
         private const val MAX_DENIALS = 3
     }
 
-    // Start shimmer animation
-    private fun startGalleryShimmer() {
-        binding.shimmerGallery.visibility = View.VISIBLE
-        binding.shimmerGallery.startShimmer()
+    // Start gallery loader
+    private fun startGalleryLoader() {
+        binding.galleryLoader.visibility = View.VISIBLE
     }
-
-    // Stop shimmer animation
-    private fun stopGalleryShimmer() {
-        binding.shimmerGallery.stopShimmer()
-        binding.shimmerGallery.visibility = View.GONE
+    // Stop gallery loader
+    private fun stopGalleryLoader() {
+        binding.galleryLoader.visibility = View.GONE
     }
 
     // Permission launcher
@@ -314,7 +316,7 @@ class HomeActivity : AppCompatActivity() {
         )
 
         if (!hasMediaPermission()) {
-            stopGalleryShimmer()
+            stopGalleryLoader()
             clearMedia()
             showPermissionCard(true)
             return
@@ -354,7 +356,7 @@ class HomeActivity : AppCompatActivity() {
 
             binding.layoutSearchBar.visibility = View.VISIBLE
 
-            // Open keyboard on the first click.
+            // Open keyboard on first click
             binding.etSearch.post {
                 binding.etSearch.requestFocus()
 
@@ -368,6 +370,7 @@ class HomeActivity : AppCompatActivity() {
             }
         }
 
+        // Filter albums while typing
         binding.etSearch.addTextChangedListener(
             object : android.text.TextWatcher {
 
@@ -391,6 +394,20 @@ class HomeActivity : AppCompatActivity() {
             }
         )
 
+        // Hide keyboard when Search / Enter is pressed
+        binding.etSearch.setOnEditorActionListener { _, actionId, _ ->
+
+            if (actionId == EditorInfo.IME_ACTION_SEARCH ||
+                actionId == EditorInfo.IME_ACTION_DONE
+            ) {
+                hideKeyboard()
+                true
+            } else {
+                false
+            }
+        }
+
+        // Close search
         binding.btnCloseSearch.setOnClickListener {
             hideKeyboard()
             binding.etSearch.text.clear()
@@ -425,14 +442,14 @@ class HomeActivity : AppCompatActivity() {
         val readVideos = canReadVideos()
 
         if (!readImages && !readVideos) {
-            stopGalleryShimmer()
+            stopGalleryLoader()
             clearMedia()
             showPermissionCard(true)
             return
         }
 
         isAlbumLoading = true
-        startGalleryShimmer()
+        startGalleryLoader()
 
         Thread {
 
@@ -579,7 +596,7 @@ class HomeActivity : AppCompatActivity() {
                     showPermissionCard(true)
                 }
 
-                stopGalleryShimmer()
+                stopGalleryLoader()
             }
 
         }.start()
@@ -630,7 +647,9 @@ class HomeActivity : AppCompatActivity() {
     // Check permission and refresh media
     private fun checkMediaPermission() {
 
-        if (hasMediaPermission()) {
+        val permissionGranted = hasMediaPermission()
+
+        if (permissionGranted) {
 
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit()
@@ -638,14 +657,24 @@ class HomeActivity : AppCompatActivity() {
                 .apply()
 
             showPermissionCard(false)
-            loadMedia()
+
+            // Load only on first launch or permission change
+            if (!isMediaLoaded || lastPermissionState != true) {
+                loadMedia()
+            }
 
         } else {
 
-            stopGalleryShimmer()
-            clearMedia()
+            if (lastPermissionState != false) {
+                isMediaLoaded = false
+                clearMedia()
+            }
+
+            stopGalleryLoader()
             showPermissionCard(true)
         }
+
+        lastPermissionState = permissionGranted
     }
 
     // Show or hide permission card
@@ -738,15 +767,21 @@ class HomeActivity : AppCompatActivity() {
         val readImages = canReadImages()
         val readVideos = canReadVideos()
 
+
         if (!readImages && !readVideos) {
-            stopGalleryShimmer()
+            isMediaLoaded = false
+            stopGalleryLoader()
             clearMedia()
             showPermissionCard(true)
             return
         }
 
         isMediaLoading = true
-        startGalleryShimmer()
+
+        // Show loader only on first load
+        if (!isMediaLoaded) {
+            startGalleryLoader()
+        }
 
         Thread {
 
@@ -777,9 +812,10 @@ class HomeActivity : AppCompatActivity() {
                 isMediaLoading = false
 
                 if (!hasMediaPermission()) {
+                    isMediaLoaded = false
                     clearMedia()
                     showPermissionCard(true)
-                    stopGalleryShimmer()
+                    stopGalleryLoader()
                     return@post
                 }
 
@@ -787,12 +823,14 @@ class HomeActivity : AppCompatActivity() {
 
                 galleryPagerAdapter.updateMedia(allMediaList)
 
+                isMediaLoaded = true
+
                 if (selectedCategory == "Albums") {
                     loadAlbums()
-                } else {
-                    showPermissionCard(false)
-                    stopGalleryShimmer()
                 }
+
+                showPermissionCard(false)
+                stopGalleryLoader()
             }
 
         }.start()
@@ -872,10 +910,6 @@ class HomeActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        if (::binding.isInitialized) {
-            binding.shimmerGallery.stopShimmer()
-        }
-
         super.onDestroy()
     }
 }
