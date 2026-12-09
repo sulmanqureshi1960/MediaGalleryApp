@@ -393,12 +393,11 @@ class ImageViewerActivity : AppCompatActivity() {
 
     private fun showDeletedMessage() {
 
-        Toast.makeText(
-            this,
-            R.string.image_deleted,
-            Toast.LENGTH_SHORT
-        ).show()
+        val resultIntent = Intent().apply {
+            putExtra("deleted_image_uri", imageUri.toString())
+        }
 
+        setResult(RESULT_OK, resultIntent)
         finish()
     }
 

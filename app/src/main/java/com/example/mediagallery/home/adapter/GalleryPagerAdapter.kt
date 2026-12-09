@@ -72,8 +72,9 @@ class GalleryPagerAdapter(
         }
 
         fun updateMediaData() {
+
             val filteredMedia = when (pagePosition) {
-                PAGE_PHOTOS -> allMedia.filter { !it.isVideo }
+                PAGE_PHOTOS -> allMedia.filterNot { it.isVideo }
                 PAGE_VIDEOS -> allMedia.filter { it.isVideo }
                 else -> allMedia
             }
@@ -138,6 +139,7 @@ class GalleryPagerAdapter(
     override fun getItemCount(): Int = PAGE_COUNT
 
     fun updateMedia(media: List<MediaModel>) {
+
         allMedia = media
 
         pageHolders.values.forEach { holder ->

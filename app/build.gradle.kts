@@ -66,5 +66,6 @@ dependencies {
     implementation("com.github.yalantis:ucrop:2.2.11")
 //    //shimmer library
 //    implementation("com.facebook.shimmer:shimmer:0.5.0")
-
+    implementation("androidx.media3:media3-exoplayer:1.11.1")
+    implementation("androidx.media3:media3-ui:1.11.1")
 }

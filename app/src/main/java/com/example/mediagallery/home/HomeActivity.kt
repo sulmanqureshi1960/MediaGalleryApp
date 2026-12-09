@@ -75,7 +75,27 @@ class HomeActivity : AppCompatActivity() {
     private fun stopGalleryLoader() {
         binding.galleryLoader.visibility = View.GONE
     }
+    private val imageViewerLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
 
+            if (result.resultCode == RESULT_OK) {
+
+                val deletedUri = result.data
+                    ?.getStringExtra("deleted_image_uri")
+                    ?.let(Uri::parse)
+
+                deletedUri?.let { uri ->
+
+                    allMediaList = allMediaList.filterNot {
+                        it.uri == uri
+                    }
+
+                    galleryPagerAdapter.updateMedia(allMediaList)
+                }
+            }
+        }
     // Permission launcher
     private val permissionLauncher =
         registerForActivityResult(
@@ -187,7 +207,7 @@ class HomeActivity : AppCompatActivity() {
                 intent.putExtra("album_id", albumId)
                 intent.putExtra("album_name", albumName)
 
-                startActivity(intent)
+                imageViewerLauncher.launch(intent)
             }
         )
 
@@ -449,7 +469,11 @@ class HomeActivity : AppCompatActivity() {
         }
 
         isAlbumLoading = true
-        startGalleryLoader()
+
+// Show loader only when albums have not been loaded yet
+        if (allAlbumsList.isEmpty()) {
+            startGalleryLoader()
+        }
 
         Thread {
 
@@ -658,10 +682,8 @@ class HomeActivity : AppCompatActivity() {
 
             showPermissionCard(false)
 
-            // Load only on first launch or permission change
-            if (!isMediaLoaded || lastPermissionState != true) {
-                loadMedia()
-            }
+            // Refresh media silently whenever HomeActivity resumes
+            loadMedia()
 
         } else {
 
