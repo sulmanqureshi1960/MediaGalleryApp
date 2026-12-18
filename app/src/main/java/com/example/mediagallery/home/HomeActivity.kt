@@ -41,11 +41,20 @@ import android.content.Context
 import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.EditorInfo
 
+import com.example.mediagallery.repository.MediaRepository
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import androidx.core.content.edit
+
 
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
     private lateinit var galleryPagerAdapter: GalleryPagerAdapter
+
+    // Handles all MediaStore fetching operations.
+    private lateinit var mediaRepository: MediaRepository
 
     private var allAlbumsList = listOf<AlbumModel>()
     private var allMediaList = listOf<MediaModel>()
@@ -144,6 +153,9 @@ class HomeActivity : AppCompatActivity() {
 
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // Initialize repository using Activity's ContentResolver.
+        mediaRepository = MediaRepository(contentResolver)
 
         WindowInsetsControllerCompat(
             window,
@@ -275,6 +287,21 @@ class HomeActivity : AppCompatActivity() {
             startActivity(
                 Intent(this, ProfileActivity::class.java)
             )
+        }
+    }
+    // Keep the loader visible while an initial media or album load is running.
+    private fun updateGalleryLoader() {
+
+        val shouldShowLoader =
+            (!isMediaLoaded && isMediaLoading) ||
+                    (allAlbumsList.isEmpty() && isAlbumLoading)
+
+        if (isDestroyed) return
+
+        if (shouldShowLoader) {
+            startGalleryLoader()
+        } else {
+            stopGalleryLoader()
         }
     }
 
@@ -454,6 +481,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     // Load albums from MediaStore
+
     private fun loadAlbums() {
 
         if (isAlbumLoading) return
@@ -462,169 +490,80 @@ class HomeActivity : AppCompatActivity() {
         val readVideos = canReadVideos()
 
         if (!readImages && !readVideos) {
-            stopGalleryLoader()
             clearMedia()
             showPermissionCard(true)
+            updateGalleryLoader()
             return
         }
 
         isAlbumLoading = true
 
-// Show loader only when albums have not been loaded yet
-        if (allAlbumsList.isEmpty()) {
-            startGalleryLoader()
-        }
+        // Update the shared loader state before starting album fetching.
+        updateGalleryLoader()
 
-        Thread {
-
-            data class AlbumInfo(
-                val id: String,
-                val name: String,
-                val coverUri: Uri,
-                var mediaCount: Int
-            )
-
-            val albumMap = LinkedHashMap<String, AlbumInfo>()
-
-            val collection =
-                MediaStore.Files.getContentUri("external")
-
-            val projection = arrayOf(
-                MediaStore.MediaColumns._ID,
-                MediaStore.Images.ImageColumns.BUCKET_ID,
-                MediaStore.Images.ImageColumns.BUCKET_DISPLAY_NAME,
-                MediaStore.Files.FileColumns.MEDIA_TYPE
-            )
-
-            val mediaTypes = mutableListOf<String>()
-
-            if (readImages) {
-                mediaTypes.add(
-                    MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE.toString()
-                )
-            }
-
-            if (readVideos) {
-                mediaTypes.add(
-                    MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO.toString()
-                )
-            }
-
-            val selection =
-                "${MediaStore.Files.FileColumns.MEDIA_TYPE} IN (${mediaTypes.joinToString(",") { "?" }})"
-
-            val sortOrder =
-                "${MediaStore.MediaColumns.DATE_ADDED} DESC"
+        // Start a lifecycle-aware coroutine for album fetching.
+        lifecycleScope.launch {
 
             try {
 
-                contentResolver.query(
-                    collection,
-                    projection,
-                    selection,
-                    mediaTypes.toTypedArray(),
-                    sortOrder
-                )?.use { cursor ->
+                // Repository performs MediaStore queries on Dispatchers.IO.
+                val albums = mediaRepository.getAlbums(
+                    readImages = readImages,
+                    readVideos = readVideos,
+                    unknownAlbumName = getString(R.string.unknown_album)
+                )
 
-                    val idColumn = cursor.getColumnIndexOrThrow(
-                        MediaStore.MediaColumns._ID
-                    )
-
-                    val bucketIdColumn = cursor.getColumnIndexOrThrow(
-                        MediaStore.Images.ImageColumns.BUCKET_ID
-                    )
-
-                    val bucketNameColumn = cursor.getColumnIndexOrThrow(
-                        MediaStore.Images.ImageColumns.BUCKET_DISPLAY_NAME
-                    )
-
-                    val mediaTypeColumn = cursor.getColumnIndexOrThrow(
-                        MediaStore.Files.FileColumns.MEDIA_TYPE
-                    )
-
-                    while (cursor.moveToNext()) {
-
-                        val mediaId = cursor.getLong(idColumn)
-
-                        val bucketId = cursor.getString(bucketIdColumn)
-                            ?: continue
-
-                        val bucketName = cursor.getString(bucketNameColumn)
-                            ?: getString(R.string.unknown_album)
-
-                        val mediaType = cursor.getInt(mediaTypeColumn)
-
-                        val mediaUri = when (mediaType) {
-
-                            MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE ->
-                                ContentUris.withAppendedId(
-                                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                                    mediaId
-                                )
-
-                            MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO ->
-                                ContentUris.withAppendedId(
-                                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                                    mediaId
-                                )
-
-                            else -> continue
-                        }
-
-                        val album = albumMap[bucketId]
-
-                        if (album == null) {
-
-                            albumMap[bucketId] = AlbumInfo(
-                                id = bucketId,
-                                name = bucketName,
-                                coverUri = mediaUri,
-                                mediaCount = 1
-                            )
-
-                        } else {
-                            album.mediaCount++
-                        }
-                    }
+                // Check permissions again before using the fetched albums.
+                if (!hasMediaPermission()) {
+                    showPermissionCard(true)
+                    return@launch
                 }
+
+                // Store the fetched albums for future category selections.
+                allAlbumsList = albums
+
+                // Update the UI only when Albums category is selected.
+                if (selectedCategory == "Albums") {
+                    galleryPagerAdapter.updateAlbums(allAlbumsList)
+                    showPermissionCard(false)
+                }
+
+            } catch (exception: CancellationException) {
+
+                // Preserve coroutine cancellation.
+                throw exception
 
             } catch (exception: SecurityException) {
-                // Permission may have changed
-            }
 
-            val albums = albumMap.values.map { album ->
+                // Handle media permission errors.
+                showPermissionCard(true)
 
-                AlbumModel(
-                    id = album.id,
-                    name = album.name,
-                    coverUri = album.coverUri,
-                    mediaCount = album.mediaCount
-                )
-            }
+                Toast.makeText(
+                    this@HomeActivity,
+                    "Media permission was revoked.",
+                    Toast.LENGTH_SHORT
+                ).show()
 
-            mainHandler.post {
+            } catch (exception: Exception) {
 
+                // Handle unexpected album loading errors.
+                Toast.makeText(
+                    this@HomeActivity,
+                    "Unable to load albums. Please try again.",
+                    Toast.LENGTH_LONG
+                ).show()
+
+            } finally {
+
+                // Reset album loading state after completion.
                 isAlbumLoading = false
 
-                if (
-                    selectedCategory == "Albums" &&
-                    hasMediaPermission()
-                ) {
-
-                    allAlbumsList = albums
-
-                    galleryPagerAdapter.updateAlbums(allAlbumsList)
-
-                    showPermissionCard(false)
-                } else if (!hasMediaPermission()) {
-                    showPermissionCard(true)
-                }
-
-                stopGalleryLoader()
+                // Keep the loader visible if another initial load is running.
+                updateGalleryLoader()
             }
-
-        }.start()
+        }
     }
+
 
     // Check individual permission
     private fun checkPermission(permission: String): Boolean {
@@ -676,9 +615,9 @@ class HomeActivity : AppCompatActivity() {
         if (permissionGranted) {
 
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                .edit()
-                .putInt(DENIAL_COUNT, 0)
-                .apply()
+                .edit {
+                    putInt(DENIAL_COUNT, 0)
+                }
 
             showPermissionCard(false)
 
@@ -782,13 +721,14 @@ class HomeActivity : AppCompatActivity() {
     }
 
     // Load images and videos in background
+
+    // Load images and videos using Kotlin Coroutines.
     private fun loadMedia() {
 
         if (isMediaLoading) return
 
         val readImages = canReadImages()
         val readVideos = canReadVideos()
-
 
         if (!readImages && !readVideos) {
             isMediaLoaded = false
@@ -800,49 +740,31 @@ class HomeActivity : AppCompatActivity() {
 
         isMediaLoading = true
 
-        // Show loader only on first load
-        if (!isMediaLoaded) {
-            startGalleryLoader()
-        }
+        // Show loader only during the first media load.
+        // Update the shared loader state.
+        updateGalleryLoader()
 
-        Thread {
+        // Start a lifecycle-aware coroutine.
+        lifecycleScope.launch {
 
-            val mediaItems = mutableListOf<Pair<Long, MediaModel>>()
+            try {
 
-            if (readImages) {
-                loadMediaFromStore(
-                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                    false,
-                    mediaItems
+                // Repository fetches media on Dispatchers.IO.
+                val sortedMedia = mediaRepository.getMedia(
+                    readImages = readImages,
+                    readVideos = readVideos
                 )
-            }
 
-            if (readVideos) {
-                loadMediaFromStore(
-                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                    true,
-                    mediaItems
-                )
-            }
-
-            val sortedMedia = mediaItems
-                .sortedByDescending { it.first }
-                .map { it.second }
-
-            mainHandler.post {
-
-                isMediaLoading = false
-
+                // Check permission again before displaying results.
                 if (!hasMediaPermission()) {
                     isMediaLoaded = false
                     clearMedia()
                     showPermissionCard(true)
-                    stopGalleryLoader()
-                    return@post
+                    return@launch
                 }
 
+                // Update gallery on the Main Thread.
                 allMediaList = sortedMedia
-
                 galleryPagerAdapter.updateMedia(allMediaList)
 
                 isMediaLoaded = true
@@ -852,11 +774,45 @@ class HomeActivity : AppCompatActivity() {
                 }
 
                 showPermissionCard(false)
-                stopGalleryLoader()
-            }
 
-        }.start()
+            } catch (exception: CancellationException) {
+
+                // Preserve coroutine cancellation.
+                throw exception
+
+            } catch (exception: SecurityException) {
+
+                // Handle permission-related errors.
+                isMediaLoaded = false
+                clearMedia()
+                showPermissionCard(true)
+
+                Toast.makeText(
+                    this@HomeActivity,
+                    "Media permission was revoked.",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+            } catch (exception: Exception) {
+
+                // Handle unexpected media loading errors.
+                Toast.makeText(
+                    this@HomeActivity,
+                    "Unable to load media. Please try again.",
+                    Toast.LENGTH_LONG
+                ).show()
+
+            } finally {
+
+                // Reset loading state after success, failure or cancellation.
+                isMediaLoading = false
+
+                // Update loader without hiding it if albums are still loading.
+                updateGalleryLoader()
+            }
+        }
     }
+
 
     // Read media from MediaStore
     private fun loadMediaFromStore(
